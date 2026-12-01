@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>升级中心 · MIIA-AI 平台管理端</title>
+<style>
+:root{
+  --brand:#2F5BFF; --brand2:#5B8CFF; --soft:#EEF3FF;
+  --ink:#16202F; --ink2:#4E5A6E; --muted:#98A2B3;
+  --line:#E9EDF5; --line2:#F1F4FA; --bg:#F4F6FB;
+  --ok:#12A594; --okS:#E9F8F5; --warn:#D97706; --warnS:#FFF7E8;
+  --danger:#E5484D; --dangS:#FDECEC; --info:#2F5BFF;
+  --sd1:0 1px 2px rgba(16,24,40,.05); --sd3:0 20px 50px rgba(16,24,40,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;font-size:13px;color:var(--ink);
+  background:var(--bg);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{cursor:pointer;text-decoration:none}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#D3DAE6;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+
+/* 顶栏 */
+.top{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:18px;padding:0 20px;background:#fff;
+  border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,24,40,.03);z-index:30}
+.logo{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#2F5BFF,#7FB2FF);color:#fff;font-size:11px;font-weight:700;
+  box-shadow:0 4px 12px rgba(47,91,255,.32)}
+.brand{font-size:15px;font-weight:700;display:flex;align-items:center;gap:9px}
+.brand em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--brand);background:var(--soft);
+  padding:2px 8px;border-radius:9px}
+.tsp{flex:1}
+.tinfo{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:10px}
+.tinfo .pill{padding:5px 12px;border-radius:20px;background:#F5F7FC;border:1px solid var(--line);font-size:12.5px}
+.tinfo .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#E8EFFF,#DCE7FF);
+  color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+
+.main{flex:1;min-height:0;display:flex}
+.side{width:196px;flex:0 0 196px;padding:14px 10px;background:linear-gradient(180deg,#101A2B,#16243A)}
+.gt{display:flex;align-items:center;gap:9px;padding:9px 10px 11px;font-size:13px;font-weight:600;color:#C9D4E4}
+.gt .ic{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--brand),#7FB2FF);
+  box-shadow:0 2px 8px rgba(47,91,255,.45)}
+.si{position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 30px;font-size:13px;
+  color:#8D9CB2;border-radius:8px;margin:2px 0;cursor:pointer;transition:.15s}
+.si::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:5px;height:5px;
+  border-radius:50%;background:#4A5A73}
+.si:hover{background:rgba(255,255,255,.05);color:#D7E1EF}
+.si.on{color:#fff;font-weight:600;background:linear-gradient(90deg,rgba(47,91,255,.30),rgba(47,91,255,.06) 85%);
+  box-shadow:inset 0 0 0 1px rgba(122,160,255,.16)}
+.si.on::before{width:3px;height:14px;border-radius:3px;left:9px;background:linear-gradient(180deg,#7FB2FF,var(--brand))}
+
+.view{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 18px 16px;overflow:hidden}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:11px;flex:0 0 auto}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .sep{color:#C7CFDC}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;flex:0 0 auto}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--sd1)}
+.kpi .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:26px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.kpi .v.warn{color:var(--warn)} .kpi .v.danger{color:var(--danger)} .kpi .v.ok{color:var(--ok)}
+
+/* 卡 */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sd1);
+  display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.card+.card{margin-top:12px}
+.chd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.chd .bar{width:3px;height:14px;border-radius:3px;background:linear-gradient(180deg,#7FB2FF,var(--brand))}
+.chd h2{font-size:14px;font-weight:700}
+.chd .cnt{font-size:11.5px;color:var(--brand);background:var(--soft);padding:1px 8px;border-radius:9px;font-weight:600}
+.chd .sp{flex:1}
+.chd .tag{font-size:11.5px;padding:3px 10px;border-radius:20px;color:#526078;background:#F5F7FC;border:1px solid var(--line)}
+
+/* 表格 */
+.tw{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#FAFBFE,#F2F5FA);color:#5A6679;
+  font-weight:600;font-size:12px;letter-spacing:.3px;padding:10px 12px;text-align:left;white-space:nowrap;
+  border-bottom:1px solid var(--line)}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#FBFCFE}
+tbody tr:hover td{background:#F5F9FF}
+tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+tbody tr:last-child td{border-bottom:none}
+.vnum{font-variant-numeric:tabular-nums}
+.nm{font-weight:600}
+.sub{font-size:11.5px;color:var(--muted)}
+
+/* 徽标 */
+.bd{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:600}
+.bd i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.bd.ok{background:var(--okS);color:#0E8A7C}
+.bd.run{background:var(--soft);color:var(--brand)}
+.bd.wait{background:#F3F5FA;color:#5A6679}
+.bd.fail{background:var(--dangS);color:#C3373B}
+.bd.warn{background:var(--warnS);color:#B45309}
+.bd.gray{background:#F3F5FA;color:#8C96A6}
+
+/* 进度 */
+.pbar{height:6px;border-radius:6px;background:#EDF1F8;overflow:hidden;min-width:90px}
+.pbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#4E7BFF,#7FB2FF);transition:width .3s linear}
+.pbar.ok i{background:linear-gradient(90deg,#12A594,#4ECDC4)}
+.pbar.fail i{background:linear-gradient(90deg,#E5484D,#F07178)}
+.pwrap{display:flex;align-items:center;gap:8px}
+.pwrap .pc{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:34px}
+
+/* 工具条 */
+.fbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);flex:0 0 auto;flex-wrap:wrap}
+.sel,.inp{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font-size:12.5px;color:var(--ink);
+  background:#FCFDFF;outline:none;font-family:inherit}
+.sel:hover,.inp:hover{border-color:#C9D6F5}
+.inp{width:190px}
+.fbar .sp{flex:1}
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12.5px;
+  color:var(--ink2);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#C9D6F5;color:var(--brand);background:#FBFCFF}
+.btn.pri{background:linear-gradient(135deg,var(--brand),#4E7BFF);border-color:transparent;color:#fff;font-weight:600;
+  box-shadow:0 3px 10px rgba(47,91,255,.26)}
+.btn.pri:hover{color:#fff;filter:brightness(1.05)}
+.btn.sm{height:26px;padding:0 10px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.danger{color:var(--danger);border-color:#F3C6C8}
+.btn.danger:hover{background:#FFF5F5;border-color:var(--danger);color:var(--danger)}
+.lnk{color:var(--brand);font-size:12.5px}
+.lnk:hover{text-decoration:underline}
+.lnk+.lnk{margin-left:10px}
+.lnk.dis{color:#C2CBDA;cursor:not-allowed;text-decoration:none}
+
+/* 概览分布 */
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;flex:1;min-height:0}
+.dist{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.dline .t{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.dline .t b{font-weight:600}
+.dline .t span{color:var(--muted);font-variant-numeric:tabular-nums}
+.dbar{height:8px;border-radius:8px;background:#EEF2F9;overflow:hidden}
+.dbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#4E7BFF,#7FB2FF)}
+.dbar.warn i{background:linear-gradient(90deg,#F0A93B,#F5C26B)}
+
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;
+  z-index:60;backdrop-filter:blur(2px)}
+.mask.hidden{display:none}
+.dlg{background:#fff;border-radius:14px;box-shadow:var(--sd3);width:min(760px,94vw);max-height:88vh;display:flex;
+  flex-direction:column;overflow:hidden;animation:pop .18s ease-out}
+.dlg.wide{width:min(1040px,96vw)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.dh{display:flex;align-items:center;gap:10px;padding:15px 20px 12px;border-bottom:1px solid var(--line2)}
+.dh h3{font-size:15px;font-weight:700}
+.dh .sp{flex:1}
+.dh .x{width:28px;height:28px;line-height:26px;text-align:center;border-radius:8px;color:#B4BDCB;font-size:17px}
+.dh .x:hover{background:#F3F5FA;color:var(--ink2)}
+.dbody{flex:1;min-height:0;overflow-y:auto;padding:16px 20px}
+.dfoot{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line2);background:#FCFDFF}
+.dfoot .sp{flex:1}
+.dfoot .tip{font-size:11.5px;color:var(--muted)}
+
+/* 步骤条 */
+.steps{display:flex;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line2);background:#FBFCFF}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.step .n{width:20px;height:20px;border-radius:50%;border:1.5px solid #D7DEEA;display:flex;align-items:center;
+  justify-content:center;font-size:11px;color:#98A2B3;background:#fff}
+.step.on{color:var(--brand);font-weight:600}
+.step.on .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.step.done{color:var(--ink2)}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.step .l{width:22px;height:1px;background:var(--line)}
+
+/* 选项卡 */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.15s;background:#FCFDFF}
+.opt:hover{border-color:#C9D6F5;background:#fff}
+.opt.on{border-color:var(--brand);background:var(--soft);box-shadow:0 0 0 3px rgba(47,91,255,.10)}
+.opt .t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.opt .d{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.7}
+.fieldrow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fieldrow .lb{font-size:12.5px;color:var(--ink2);width:76px;flex:0 0 76px}
+.fieldrow .sp{flex:1}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+.secT{font-size:12.5px;font-weight:700;margin:4px 0 10px;color:var(--ink2)}
+.chklist{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.chk{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--line2);font-size:12.5px}
+.chk:last-child{border-bottom:none}
+.chk .st{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:#fff;flex:0 0 16px}
+.chk .st.ok{background:var(--ok)} .chk .st.bad{background:var(--danger)} .chk .st.warn{background:var(--warn)}
+.chk .d{color:var(--muted);font-size:11.5px;margin-left:auto}
+
+/* 机构勾选 */
+.hlist{max-height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+.hi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line2);font-size:12.5px}
+.hi:last-child{border-bottom:none}
+.hi:hover{background:#F6F9FF}
+.hi input{accent-color:var(--brand);width:14px;height:14px;cursor:pointer}
+.hi .nm{font-weight:600;min-width:180px}
+.hi .d{color:var(--muted);font-size:11.5px}
+.hi .sp{flex:1}
+.hi .off{font-size:11px;color:#B45309;background:var(--warnS);padding:1px 7px;border-radius:9px}
+
+/* 任务详情 */
+.tsum{display:flex;gap:18px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line2);background:#FBFCFF}
+.tsum .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.tsum .lb{font-size:11.5px;color:var(--muted)}
+.tsum .sp{flex:1}
+.banner{display:flex;align-items:center;gap:10px;margin:12px 20px 0;padding:10px 12px;border-radius:9px;
+  background:var(--warnS);color:#B45309;font-size:12.5px}
+.banner.hidden{display:none}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-10px);background:rgba(22,32,47,.94);
+  color:#fff;padding:9px 18px;border-radius:9px;font-size:12.5px;opacity:0;pointer-events:none;transition:.24s;z-index:95}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">MIIA</div>
+  <div class="brand">MIIA-AI <em>平台管理端</em></div>
+  <div class="tsp"></div>
+  <div class="tinfo">
+    <span class="pill" id="scopePill">数据范围：全部机构（200）</span>
+    <span class="pill">升级中心</span>
+    <span class="av">VV</span>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="side">
+    <div class="gt"><span class="ic"></span>升级中心</div>
+    <div class="si on" data-view="overview">升级概览</div>
+    <div class="si" data-view="releases">版本管理</div>
+    <div class="si" data-view="tasks">升级任务</div>
+    <div class="si" data-view="rollback">回滚记录</div>
+  </aside>
+
+  <!-- ============ 概览 ============ -->
+  <section class="view" id="viewOverview">
+    <div class="crumb">升级中心<span class="sep">/</span><b>升级概览</b></div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k">待升级实例</div>
+        <div class="v warn" id="kpiPending">0</div>
+        <div class="s">低于最新稳定版的产品实例</div>
+      </div>
+      <div class="kpi">
+        <div class="k">进行中任务</div>
+        <div class="v" id="kpiRunning">0</div>
+        <div class="s">含灰度与定时任务</div>
+      </div>
+      <div class="kpi">
+        <div class="k">近 7 日成功率</div>
+        <div class="v ok" id="kpiRate">—</div>
+        <div class="s">完成实例 / 下发实例</div>
+      </div>
+      <div class="kpi">
+        <div class="k">失败待处理</div>
+        <div class="v danger" id="kpiFail">0</div>
+        <div class="s">需人工重试或回滚</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="chd"><span class="bar"></span><h2>版本分布</h2><span class="sp"></span>
+          <span class="tag">按产品统计在线实例版本</span></div>
+        <div class="dist" id="distBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="chd"><span class="bar"></span><h2>进行中的任务</h2><span class="sp"></span>
+          <span class="tag" id="runTag">0 个</span></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>任务</th><th>产品 / 版本</th><th>进度</th><th>操作</th></tr></thead>
+            <tbody id="runTb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 版本管理 ============ -->
+  <section class="view hidden" id="viewReleases">
+    <div class="crumb">升级中心<span class="sep">/</span><b>版本管理</b></div>
+    <div class="card">
+      <div class="chd"><span class="bar"></span><h2>版本仓库</h2><span class="cnt" id="relCnt">0 个版本</span>
+        <span class="sp"></span>
+        <button class="btn" id="btnCompat">版本兼容矩阵</button>
+        <button class="btn" id="btnRefreshRel">刷新</button>
+      </div>
+      <div class="fbar">
+        <select class="sel" id="fRelProd">
+          <option value="">全部产品</option><option value="client">MIIA-AI 客户端</option>
+          <option value="air">AIR 报告模型</option><option value="qc">质控模块</option>
+        </select>
+        <select class="sel" id="fRelStatus">
+          <option value="">全部状态</option><option value="草稿">草稿</option><option value="灰度中">灰度中</option>
+          <option value="全量">全量</option><option value="已撤回">已撤回</option>
+        </select>
+        <input class="inp" id="fRelKw" placeholder="搜索版本号">
+        <div class="sp"></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>产品</th><th>版本</th><th>通道</th><th>更新包</th><th>发布状态</th><th>灰度比例</th>
+            <th>发布时间</th><th>已升级实例</th><th>操作</th>
+          </tr></thead>
+          <tbody id="relTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 升级任务 ============ -->
+  <section class="view hidden" id="viewTasks">
+    <div class="crumb">升级中心<span class="sep">/</span><b>升级任务</b></div>
+    <div class="card">
+      <div class="chd"><span class="bar"></span><h2>升级任务</h2><span class="cnt" id="taskCnt">0 个</span>
+        <span class="sp"></span>
+        <button class="btn" id="btnRefreshTask">刷新</button>
+        <button class="btn pri" id="btnNewTask">＋ 新建升级任务</button>
+      </div>
+      <div class="fbar">
+        <select class="sel" id="fTaskProd">
+          <option value="">全部产品</option><option value="client">MIIA-AI 客户端</option>
+          <option value="air">AIR 报告模型</option><option value="qc">质控模块</option>
+        </select>
+        <select class="sel" id="fTaskStatus">
+          <option value="">全部状态</option><option value="排队中">排队中</option><option value="进行中">进行中</option>
+          <option value="已暂停">已暂停</option><option value="已完成">已完成</option><option value="已回滚">已回滚</option>
+        </select>
+        <div class="sp"></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr>
+            <th>任务号</th><th>产品 / 目标版本</th><th>机构 / 实例</th><th>策略</th><th>状态</th>
+            <th>进度</th><th>发起人</th><th>发起时间</th><th>操作</th>
+          </tr></thead>
+          <tbody id="taskTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 回滚记录 ============ -->
+  <section class="view hidden" id="viewRollback">
+    <div class="crumb">升级中心<span class="sep">/</span><b>回滚记录</b></div>
+    <div class="card">
+      <div class="chd"><span class="bar"></span><h2>回滚记录</h2><span class="cnt" id="rbCnt">0 条</span>
+        <span class="sp"></span><span class="tag">回滚为不可逆操作，仅记录</span></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>时间</th><th>机构</th><th>产品</th><th>从版本</th><th>回滚至</th><th>原因</th><th>操作人</th></tr></thead>
+          <tbody id="rbTb"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 兼容矩阵 -->
+<div class="mask hidden" id="mkCompat">
+  <div class="dlg">
+    <div class="dh"><h3>版本兼容矩阵</h3><span class="sp"></span><div class="x" data-close>×</div></div>
+    <div class="dbody">
+      <div class="hint" style="margin-top:0;margin-bottom:12px">
+        下发前按此矩阵预检：任一组件的目标版本需同时满足另外两个组件的最低要求，不满足时任务不可下发。
+      </div>
+      <div class="tw" style="border:1px solid var(--line);border-radius:10px">
+        <table>
+          <thead><tr><th>客户端版本</th><th>AIR 模型</th><th>质控模块</th><th>结论</th></tr></thead>
+          <tbody id="compatTb"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dfoot"><span class="tip">矩阵随版本发布自动维护，不手工编辑</span><span class="sp"></span>
+      <button class="btn" data-close>关闭</button></div>
+  </div>
+</div>
+
+<!-- 新建升级任务向导 -->
+<div class="mask hidden" id="mkWizard">
+  <div class="dlg wide">
+    <div class="dh"><h3>新建升级任务</h3><span class="sp"></span><div class="x" data-wclose>×</div></div>
+    <div class="steps" id="wSteps">
+      <div class="step on"><span class="n">1</span>选择版本</div><span class="l"></span>
+      <div class="step"><span class="n">2</span>选择目标</div><span class="l"></span>
+      <div class="step"><span class="n">3</span>策略与预检</div><span class="l"></span>
+      <div class="step"><span class="n">4</span>确认下发</div>
+    </div>
+    <div class="dbody" id="wBody"></div>
+    <div class="dfoot">
+      <span class="tip" id="wTip"></span>
+      <span class="sp"></span>
+      <button class="btn" id="wPrev">上一步</button>
+      <button class="btn pri" id="wNext">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 任务详情 -->
+<div class="mask hidden" id="mkTask">
+  <div class="dlg wide">
+    <div class="dh"><h3 id="tkTitle">任务详情</h3><span class="sp"></span><div class="x" data-tclose>×</div></div>
+    <div class="tsum">
+      <div><div class="lb">实例总数</div><div class="big" id="tkTotal">0</div></div>
+      <div><div class="lb">已完成</div><div class="big" style="color:var(--ok)" id="tkDone">0</div></div>
+      <div><div class="lb">进行中</div><div class="big" style="color:var(--brand)" id="tkRun">0</div></div>
+      <div><div class="lb">失败</div><div class="big" style="color:var(--danger)" id="tkFail">0</div></div>
+      <div class="sp"></div>
+      <div style="min-width:220px">
+        <div class="lb" style="margin-bottom:6px">总体进度 <span id="tkPct" style="color:var(--ink);font-weight:700">0%</span></div>
+        <div class="pbar" id="tkBar"><i style="width:0%"></i></div>
+      </div>
+    </div>
+    <div class="banner hidden" id="tkBanner"></div>
+    <div class="dbody" style="padding-top:12px">
+      <div class="tw" style="border:1px solid var(--line);border-radius:10px">
+        <table>
+          <thead><tr>
+            <th>机构</th><th>部署单元</th><th>当前版本</th><th>目标版本</th><th>状态</th><th>阶段</th>
+            <th>进度</th><th>操作</th>
+          </tr></thead>
+          <tbody id="tkTb"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dfoot">
+      <span class="tip" id="tkTip"></span>
+      <span class="sp"></span>
+      <button class="btn danger" id="tkRollbackAll">整批回滚</button>
+      <button class="btn" id="tkPause">暂停任务</button>
+      <button class="btn pri" data-tclose>关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ================= 数据 ================= */
+var PROD = {
+  client:{ name:'MIIA-AI 客户端', short:'客户端',  unit:'客户端集群', latest:'2.3.17' },
+  air:   { name:'AIR 报告模型',  short:'AIR 模型', unit:'推理服务节点', latest:'9.22' },
+  qc:    { name:'质控模块',      short:'质控',      unit:'质控服务节点', latest:'15.2' }
+};
+
+var RELEASES = [
+  { id:'R-C-2317', pid:'client', ver:'2.3.17', ch:'稳定版', size:'42.6 MB',  status:'全量',   gray:100, at:'2026-11-10', done:186 },
+  { id:'R-C-2400', pid:'client', ver:'2.4.0',  ch:'测试版', size:'44.1 MB',  status:'草稿',   gray:0,   at:'—',          done:0 },
+  { id:'R-A-922',  pid:'air',    ver:'9.22',   ch:'稳定版', size:'1.8 GB',   status:'灰度中', gray:30,  at:'2026-11-08', done:54 },
+  { id:'R-A-921',  pid:'air',    ver:'9.21',   ch:'稳定版', size:'1.8 GB',   status:'全量',   gray:100, at:'2026-09-28', done:200 },
+  { id:'R-Q-152',  pid:'qc',     ver:'15.2',   ch:'稳定版', size:'260 MB',   status:'全量',   gray:100, at:'2026-11-05', done:190 }
+];
+
+var HOSP = [
+  { id:'H1', name:'湘潭市中心医院',      online:true,  clientInst:12, ver:{ client:'2.3.17', air:'9.22', qc:'15.2' } },
+  { id:'H2', name:'湘潭市第一人民医院',  online:true,  clientInst:9,  ver:{ client:'2.3.17', air:'9.22', qc:'15.2' } },
+  { id:'H3', name:'湘潭市妇幼保健院',    online:true,  clientInst:6,  ver:{ client:'2.3.16', air:'9.21', qc:'15.2' } },
+  { id:'H4', name:'湘潭县人民医院',      online:true,  clientInst:5,  ver:{ client:'2.3.16', air:'9.21', qc:'15.1' } },
+  { id:'H5', name:'湘乡市人民医院',      online:true,  clientInst:7,  ver:{ client:'2.3.16', air:'9.21', qc:'15.2' } },
+  { id:'H6', name:'韶山市人民医院',      online:false, clientInst:3,  ver:{ client:'2.3.16', air:'9.21', qc:'15.2' } },
+  { id:'H7', name:'湘潭市中医医院',      online:true,  clientInst:6,  ver:{ client:'2.3.17', air:'9.22', qc:'15.2' } },
+  { id:'H8', name:'湘潭市第二人民医院',  online:true,  clientInst:4,  ver:{ client:'2.3.16', air:'9.22', qc:'15.2' } }
+];
+
+var COMPAT = [
+  ['2.3.17','9.22','15.2','兼容','ok'],
+  ['2.3.17','9.21','15.2','需先升级 AIR 至 9.21 以上','warn'],
+  ['2.3.16','9.22','15.2','兼容','ok'],
+  ['2.3.17','9.22','15.1','不兼容：质控需 ≥ 15.2','bad'],
+  ['2.4.0（测试版）','9.22','15.2','仅在灰度环境使用','warn']
+];
+
+var TASKS = [
+  { id:'UP20261112001', pid:'air', ver:'9.22', status:'进行中', policy:'灰度 30% → 60% → 100%',
+    by:'钱多多', at:'2026-11-12 09:20', units:[], threshold:0.2 },
+  { id:'UP20261111002', pid:'client', ver:'2.3.17', status:'已完成', policy:'立即执行',
+    by:'张工', at:'2026-11-11 20:10', units:[], threshold:0.1 },
+  { id:'UP20261110003', pid:'qc', ver:'15.2', status:'已完成', policy:'维护窗口 22:00–06:00',
+    by:'钱多多', at:'2026-11-10 22:05', units:[], threshold:0.1 }
+];
+
+var ROLLBACKS = [
+  { at:'2026-11-09 14:32', hosp:'湘潭县人民医院', pid:'air', from:'9.22', to:'9.21', why:'推理服务启动失败（E-1090）', by:'钱多多' }
+];
+
+/* 生成任务实例（按 机构 × 部署单元） */
+function unitsFor(task, hospIds){
+  return hospIds.map(function (hid){
+    var h = HOSP.filter(function (x){ return x.id === hid; })[0];
+    return {
+      hid: h.id, hosp: h.name, unit: PROD[task.pid].unit,
+      from: h.ver[task.pid], to: task.ver, count: task.pid === 'client' ? h.clientInst : 1,
+      state: '排队中', stage: '等待调度', pct: 0, fail: '', online: h.online
+    };
+  });
+}
+TASKS[0].units = unitsFor(TASKS[0], ['H1','H2','H3','H4','H5','H7','H8']);
+TASKS[0].units.forEach(function (u, i){
+  if (i < 3){ u.state = '已完成'; u.stage = '已完成'; u.pct = 100; }
+  else if (i === 3){ u.state = '失败'; u.stage = '安装失败'; u.pct = 70; u.fail = '磁盘剩余 1.2 GB，需 ≥ 3.6 GB（E-1020）'; }
+  else if (i === 4){ u.state = '进行中'; u.stage = '下载更新包'; u.pct = 34; }
+});
+TASKS[1].units = unitsFor(TASKS[1], ['H1','H2','H3','H5','H7']).map(function (u){
+  u.state = '已完成'; u.stage = '已完成'; u.pct = 100; u.from = '2.3.16'; return u;
+});
+TASKS[2].units = unitsFor(TASKS[2], ['H1','H2','H3','H4','H5','H7','H8']).map(function (u){
+  u.state = '已完成'; u.stage = '已完成'; u.pct = 100; u.from = '15.1'; return u;
+});
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(m){
+  var t = $('toast'); t.textContent = m; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2400);
+}
+function taskById(id){ return TASKS.filter(function (t){ return t.id === id; })[0]; }
+function taskPct(t){
+  if (!t.units.length) return 0;
+  var s = 0; t.units.forEach(function (u){ s += (u.state === '已完成' || u.state === '已回滚') ? 100 : u.pct; });
+  return Math.round(s / t.units.length);
+}
+function taskCounts(t){
+  var c = { done:0, run:0, fail:0, wait:0, total:t.units.length };
+  t.units.forEach(function (u){
+    if (u.state === '已完成' || u.state === '已回滚') c.done++;
+    else if (u.state === '失败') c.fail++;
+    else if (u.state === '进行中') c.run++;
+    else c.wait++;
+  });
+  return c;
+}
+function stBadge(u){
+  var m = { '排队中':'wait', '进行中':'run', '失败':'fail', '已完成':'ok', '已回滚':'warn', '已跳过':'gray' };
+  return '<span class="bd ' + (m[u.state] || 'gray') + '"><i></i>' + u.state + '</span>';
+}
+function relBadge(s){
+  var m = { '草稿':'gray', '灰度中':'run', '全量':'ok', '已撤回':'fail' };
+  return '<span class="bd ' + m[s] + '"><i></i>' + s + '</span>';
+}
+
+/* ================= 视图切换 ================= */
+var VIEW = 'overview';
+document.querySelectorAll('.si').forEach(function (el){
+  el.onclick = function (){
+    document.querySelectorAll('.si').forEach(function (x){ x.classList.remove('on'); });
+    this.classList.add('on');
+    VIEW = this.getAttribute('data-view');
+    ['overview','releases','tasks','rollback'].forEach(function (v){
+      $('view' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('hidden', v !== VIEW);
+    });
+    render();
+  };
+});
+
+/* ================= 概览 ================= */
+function renderOverview(){
+  var pending = 0;
+  HOSP.forEach(function (h){
+    Object.keys(PROD).forEach(function (k){ if (h.ver[k] !== PROD[k].latest) pending++; });
+  });
+  var running = TASKS.filter(function (t){ return t.status === '进行中' || t.status === '排队中'; });
+  var doneU = 0, allU = 0, failU = 0;
+  TASKS.forEach(function (t){
+    var c = taskCounts(t); allU += c.total; doneU += c.done; failU += c.fail;
+  });
+  $('kpiPending').textContent = pending;
+  $('kpiRunning').textContent = running.length;
+  $('kpiRate').textContent = allU ? (Math.round(doneU / allU * 100) + '%') : '—';
+  $('kpiFail').textContent = failU;
+
+  var box = '';
+  Object.keys(PROD).forEach(function (k){
+    var same = 0, old = 0;
+    HOSP.forEach(function (h){ if (h.ver[k] === PROD[k].latest) same++; else old++; });
+    var pct = Math.round(same / HOSP.length * 100);
+    box += '<div class="dline"><div class="t"><b>' + PROD[k].name + '</b>'
+        + '<span>最新 ' + PROD[k].latest + ' · 已升级 ' + same + '/' + HOSP.length + ' 家</span></div>'
+        + '<div class="dbar' + (pct < 70 ? ' warn' : '') + '"><i style="width:' + pct + '%"></i></div></div>';
+  });
+  $('distBox').innerHTML = box;
+
+  $('runTag').textContent = running.length + ' 个';
+  $('runTb').innerHTML = running.map(function (t){
+    var p = taskPct(t);
+    return '<tr><td class="vnum">' + t.id + '</td>'
+      + '<td><div class="nm">' + PROD[t.pid].short + ' · ' + t.ver + '</div>'
+      + '<div class="sub">' + t.units.length + ' 个部署单元</div></td>'
+      + '<td><div class="pwrap"><div class="pbar"><i style="width:' + p + '%"></i></div>'
+      + '<span class="pc">' + p + '%</span></div></td>'
+      + '<td><a class="lnk" data-task="' + t.id + '">查看</a></td></tr>';
+  }).join('') || '<tr><td colspan="4" style="text-align:center;color:#9AA4B2;padding:28px 0">暂无进行中的任务</td></tr>';
+}
+
+/* ================= 版本管理 ================= */
+function renderReleases(){
+  var p = $('fRelProd').value, s = $('fRelStatus').value, kw = $('fRelKw').value.trim();
+  var list = RELEASES.filter(function (r){
+    if (p && r.pid !== p) return false;
+    if (s && r.status !== s) return false;
+    if (kw && r.ver.indexOf(kw) < 0) return false;
+    return true;
+  });
+  $('relCnt').textContent = list.length + ' 个版本';
+  $('relTb').innerHTML = list.map(function (r){
+    var ops = '';
+    if (r.status === '草稿') ops = '<a class="lnk" data-pub="' + r.id + '">发布灰度</a>';
+    else if (r.status === '灰度中') ops = '<a class="lnk" data-gray="' + r.id + '">扩大灰度</a>'
+      + '<a class="lnk" data-withdraw="' + r.id + '">撤回</a>';
+    else if (r.status === '全量') ops = '<a class="lnk dis">已全量</a>';
+    else ops = '<a class="lnk dis">已撤回</a>';
+    return '<tr><td><span class="nm">' + PROD[r.pid].name + '</span></td>'
+      + '<td class="vnum" style="font-weight:600">' + r.ver + '</td>'
+      + '<td>' + r.ch + '</td><td class="vnum">' + r.size + '</td>'
+      + '<td>' + relBadge(r.status) + '</td>'
+      + '<td class="vnum">' + (r.status === '草稿' ? '—' : r.gray + '%') + '</td>'
+      + '<td class="vnum">' + r.at + '</td>'
+      + '<td class="vnum">' + r.done + ' 个实例</td>'
+      + '<td>' + ops + '</td></tr>';
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:#9AA4B2;padding:28px 0">没有符合条件的版本</td></tr>';
+}
+
+/* ================= 任务列表 ================= */
+function renderTasks(){
+  var p = $('fTaskProd').value, s = $('fTaskStatus').value;
+  var list = TASKS.filter(function (t){
+    if (p && t.pid !== p) return false;
+    if (s && t.status !== s) return false;
+    return true;
+  });
+  $('taskCnt').textContent = list.length + ' 个';
+  $('taskTb').innerHTML = list.map(function (t){
+    var pct = taskPct(t);
+    var cls = t.status === '已回滚' ? 'fail' : (t.status === '已完成' ? 'ok' : '');
+    var st = { '排队中':'wait','进行中':'run','已暂停':'warn','已完成':'ok','已回滚':'fail' }[t.status];
+    return '<tr><td class="vnum">' + t.id + '</td>'
+      + '<td><div class="nm">' + PROD[t.pid].short + ' · ' + t.ver + '</div></td>'
+      + '<td class="vnum">' + new Set(t.units.map(function (u){ return u.hid; })).size + ' 家 / ' + t.units.length + ' 个单元</td>'
+      + '<td>' + t.policy + '</td>'
+      + '<td><span class="bd ' + st + '"><i></i>' + t.status + '</span></td>'
+      + '<td><div class="pwrap"><div class="pbar ' + cls + '"><i style="width:' + pct + '%"></i></div>'
+      + '<span class="pc">' + pct + '%</span></div></td>'
+      + '<td>' + t.by + '</td><td class="vnum">' + t.at + '</td>'
+      + '<td><a class="lnk" data-task="' + t.id + '">详情</a></td></tr>';
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:#9AA4B2;padding:28px 0">没有符合条件的任务</td></tr>';
+}
+
+/* ================= 回滚记录 ================= */
+function renderRollback(){
+  $('rbCnt').textContent = ROLLBACKS.length + ' 条';
+  $('rbTb').innerHTML = ROLLBACKS.map(function (r){
+    return '<tr><td class="vnum">' + r.at + '</td><td>' + esc(r.hosp) + '</td>'
+      + '<td>' + PROD[r.pid].name + '</td>'
+      + '<td class="vnum">' + r.from + '</td><td class="vnum" style="font-weight:600">' + r.to + '</td>'
+      + '<td style="color:#B4232A">' + esc(r.why) + '</td><td>' + r.by + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:#9AA4B2;padding:28px 0">暂无回滚记录</td></tr>';
+}
+
+function render(){
+  if (VIEW === 'overview') renderOverview();
+  else if (VIEW === 'releases') renderReleases();
+  else if (VIEW === 'tasks') renderTasks();
+  else renderRollback();
+}
+
+/* ================= 任务详情 ================= */
+var OPEN_TASK = null;
+function openTask(id){
+  OPEN_TASK = id;
+  $('mkTask').classList.remove('hidden');
+  renderTask();
+}
+function renderTask(){
+  if (!OPEN_TASK) return;
+  var t = taskById(OPEN_TASK);
+  if (!t) return;
+  var c = taskCounts(t), pct = taskPct(t);
+  $('tkTitle').textContent = '任务详情 · ' + t.id;
+  $('tkTotal').textContent = c.total;
+  $('tkDone').textContent = c.done;
+  $('tkRun').textContent = c.run;
+  $('tkFail').textContent = c.fail;
+  $('tkPct').textContent = pct + '%';
+  $('tkBar').querySelector('i').style.width = pct + '%';
+  $('tkBar').className = 'pbar' + (t.status === '已回滚' ? ' fail' : (t.status === '已完成' ? ' ok' : ''));
+  $('tkTip').textContent = '策略：' + t.policy + '　发起人：' + t.by + '　' + t.at;
+
+  var banner = $('tkBanner');
+  if (t.status === '已暂停'){
+    banner.classList.remove('hidden');
+    banner.innerHTML = '⚠ 失败率 ' + Math.round(c.fail / c.total * 100) + '% 已超过阈值 10%，任务自动暂停，待人工确认后继续或回滚。';
+  } else if (t.status === '已回滚'){
+    banner.classList.remove('hidden');
+    banner.innerHTML = '该任务已整批回滚，实例均恢复至升级前版本。';
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  $('tkTb').innerHTML = t.units.map(function (u, i){
+    var ops = '';
+    if (u.state === '失败') ops = '<a class="lnk" data-retry="' + i + '">重试</a><a class="lnk" data-rb="' + i + '">回滚</a>';
+    else if (u.state === '已完成') ops = '<a class="lnk" data-rb="' + i + '">回滚</a>';
+    else if (u.state === '排队中') ops = '<a class="lnk" data-skip="' + i + '">跳过</a>';
+    else ops = '<span class="lnk dis">执行中</span>';
+    var cls = u.state === '失败' ? 'fail' : (u.state === '已完成' ? 'ok' : '');
+    return '<tr><td><span class="nm">' + esc(u.hosp) + '</span></td>'
+      + '<td>' + u.unit + (u.count > 1 ? ' <span class="sub">' + u.count + ' 台</span>' : '') + '</td>'
+      + '<td class="vnum">' + u.from + '</td><td class="vnum">' + u.to + '</td>'
+      + '<td>' + stBadge(u) + '</td>'
+      + '<td>' + u.stage + (u.fail ? '<div class="sub" style="color:#B4232A">' + esc(u.fail) + '</div>' : '') + '</td>'
+      + '<td><div class="pwrap"><div class="pbar ' + cls + '"><i style="width:' + Math.round(u.pct) + '%"></i></div>'
+      + '<span class="pc">' + Math.round(u.pct) + '%</span></div></td>'
+      + '<td>' + ops + '</td></tr>';
+  }).join('');
+}
+
+/* ================= 任务推进 ================= */
+function tick(){
+  var changed = false;
+  TASKS.forEach(function (t){
+    if (t.status !== '进行中') return;
+    var c0 = taskCounts(t);
+    if (c0.run === 0 && c0.wait === 0) return;
+    t.units.forEach(function (u, idx){
+      if (u.state === '排队中'){
+        u.state = '进行中'; u.stage = '下载更新包'; u.pct = 2; changed = true; return;
+      }
+      if (u.state !== '进行中') return;
+      // 指定一台在安装阶段失败，用于演示失败与熔断
+      if (t.id !== 'UP20261112001' && idx === 3 && u.pct >= 30 && !u.fail){
+        u.state = '失败'; u.pct = 30; u.stage = '安装失败';
+        u.fail = '安装包校验失败，已回滚（E-1081）';
+        changed = true; return;
+      }
+      if (t.id === 'UP20261112001' && idx === 6 && u.pct >= 66 && !u.fail){
+        u.state = '失败'; u.pct = 70; u.stage = '安装失败';
+        u.fail = '磁盘剩余 1.2 GB，需 ≥ 3.6 GB（E-1020）';
+        changed = true; return;
+      }
+      u.pct = Math.min(100, u.pct + 4 + Math.random() * 5);
+      if (u.pct < 55) u.stage = '下载更新包';
+      else if (u.pct < 70) u.stage = '校验安装包';
+      else if (u.pct < 92) u.stage = '安装中';
+      else if (u.pct < 100) u.stage = '待重启';
+      if (u.pct >= 100){
+        u.pct = 100; u.state = '已完成'; u.stage = '已完成';
+        var h = HOSP.filter(function (x){ return x.id === u.hid; })[0];
+        if (h) h.ver[t.pid] = u.to;
+      }
+      changed = true;
+    });
+    var c = taskCounts(t);
+    if (c.fail / c.total >= t.threshold && t.status === '进行中'){
+      t.status = '已暂停';
+      if (OPEN_TASK === t.id) renderTask();
+      toast('失败率超过阈值，任务已自动暂停');
+      changed = true;
+    } else if (c.done === c.total){
+      t.status = '已完成'; changed = true;
+      if (OPEN_TASK === t.id) renderTask();
+    }
+    if (changed && OPEN_TASK === t.id) renderTask();
+  });
+  if (changed) render();
+}
+setInterval(tick, 900);
+
+/* ================= 兼容矩阵 ================= */
+function openCompat(){
+  $('compatTb').innerHTML = COMPAT.map(function (r){
+    var cls = { ok:'ok', warn:'warn', bad:'fail' }[r[4]];
+    return '<tr><td class="vnum">' + r[0] + '</td><td class="vnum">' + r[1] + '</td><td class="vnum">' + r[2] + '</td>'
+      + '<td><span class="bd ' + cls + '"><i></i>' + r[3] + '</span></td></tr>';
+  }).join('');
+  $('mkCompat').classList.remove('hidden');
+}
+
+/* ================= 新建任务向导 ================= */
+var W = { step:1, pid:'', ver:'', hosp:[], policy:'立即执行', offline:false };
+function openWizard(){
+  W = { step:1, pid:'', ver:'', hosp:[], policy:'立即执行', offline:false };
+  $('mkWizard').classList.remove('hidden');
+  renderWizard();
+}
+function renderWizard(){
+  ['1','2','3','4'].forEach(function (n, i){
+    var el = document.querySelectorAll('#wSteps .step')[i];
+    el.className = 'step' + (i + 1 === W.step ? ' on' : (i + 1 < W.step ? ' done' : ''));
+  });
+  $('wPrev').style.visibility = W.step === 1 ? 'hidden' : 'visible';
+  $('wNext').textContent = W.step === 4 ? '确认下发' : '下一步';
+  $('wNext').disabled = false;
+  $('wTip').textContent = '';
+
+  var b = $('wBody');
+  if (W.step === 1){
+    b.innerHTML = '<div class="secT">选择产品与目标版本</div><div class="opts">'
+      + Object.keys(PROD).map(function (k){
+          var r = RELEASES.filter(function (x){ return x.pid === k && x.status !== '已撤回'; })[0];
+          return '<div class="opt' + (W.pid === k ? ' on' : '') + '" data-pick="' + k + '">'
+            + '<div class="t">' + PROD[k].name + '</div>'
+            + '<div class="d">目标版本 ' + r.ver + '（' + r.ch + '）<br>更新包 ' + r.size + ' · ' + r.status + '</div></div>';
+        }).join('') + '</div>'
+      + '<div class="hint">只能选择「灰度中」「全量」或「草稿」版本；草稿版本下发会自动转为灰度 10%。</div>';
+  } else if (W.step === 2){
+    b.innerHTML = '<div class="secT">选择目标机构（' + W.hosp.length + ' / ' + HOSP.length + ' 已选）</div>'
+      + '<div class="hlist">' + HOSP.map(function (h){
+          var on = W.hosp.indexOf(h.id) >= 0;
+          var cur = h.ver[W.pid];
+          return '<label class="hi"><input type="checkbox" data-h="' + h.id + '"' + (on ? ' checked' : '') + '>'
+            + '<span class="nm">' + h.name + '</span>'
+            + '<span class="d">当前 ' + cur + ' → ' + (W.ver || PROD[W.pid].latest) + ' · '
+            + (W.pid === 'client' ? h.clientInst + ' 台客户端' : '1 个' + PROD[W.pid].unit) + '</span>'
+            + '<span class="sp"></span>'
+            + (h.online ? '' : '<span class="off">离线 · 需离线包</span>') + '</label>';
+        }).join('') + '</div>'
+      + '<div class="hint">离线机构无法在线下发，勾选后预检会不通过，可改用「导出离线升级包」。</div>';
+  } else if (W.step === 3){
+    var pk = preflight();
+    b.innerHTML = '<div class="secT">执行策略</div>'
+      + '<div class="opts" style="grid-template-columns:repeat(3,1fr)">'
+      + [['立即执行','立即开始，逐个单元下发'],
+         ['维护窗口','22:00–06:00 执行，避开门诊高峰'],
+         ['灰度分批','按 30% → 60% → 100% 分批']].map(function (p){
+          return '<div class="opt' + (W.policy === p[0] ? ' on' : '') + '" data-policy="' + p[0] + '">'
+            + '<div class="t">' + p[0] + '</div><div class="d">' + p[1] + '</div></div>';
+        }).join('') + '</div>'
+      + '<div class="secT" style="margin-top:16px">下发前预检</div>'
+      + '<div class="chklist">' + pk.items.map(function (it){
+          return '<div class="chk"><span class="st ' + it.s + '">' + (it.s === 'ok' ? '✓' : (it.s === 'bad' ? '!' : '~')) + '</span>'
+            + '<span>' + it.t + '</span><span class="d">' + it.d + '</span></div>';
+        }).join('') + '</div>'
+      + '<div class="hint">失败率超过 10% 时任务自动暂停；预检未通过时不可下发。</div>';
+    $('wNext').disabled = !pk.pass;
+    if (!pk.pass) $('wTip').textContent = '预检未通过，请调整目标或改用离线包';
+  } else {
+    var c = preflight();
+    b.innerHTML = '<div class="secT">确认下发</div>'
+      + '<div class="chklist">'
+      + '<div class="chk"><span class="st ok">✓</span><span>产品与版本</span><span class="d">' + PROD[W.pid].name + ' → ' + W.ver + '</span></div>'
+      + '<div class="chk"><span class="st ok">✓</span><span>目标范围</span><span class="d">' + W.hosp.length + ' 家机构 · '
+        + (W.pid === 'client' ? HOSP.filter(function(h){return W.hosp.indexOf(h.id)>=0;}).reduce(function(a,h){return a+h.clientInst;},0) + ' 台客户端' : W.hosp.length + ' 个' + PROD[W.pid].unit) + '</span></div>'
+      + '<div class="chk"><span class="st ok">✓</span><span>执行策略</span><span class="d">' + W.policy + '　失败阈值 10% 自动暂停</span></div>'
+      + '<div class="chk"><span class="st ' + (c.pass ? 'ok' : 'bad') + '">' + (c.pass ? '✓' : '!') + '</span>'
+        + '<span>预检结果</span><span class="d">' + (c.pass ? '全部通过' : '存在未通过项') + '</span></div>'
+      + '</div>'
+      + '<div class="hint">下发后可在「升级任务」中查看实时进度；单实例失败不影响同批其他单元。</div>';
+    $('wNext').disabled = !c.pass;
+  }
+}
+
+function preflight(){
+  var items = [], pass = true;
+  var ver = W.ver || PROD[W.pid].latest;
+  // 1 兼容性
+  var row = COMPAT.filter(function (r){
+    return r[0].indexOf(W.pid === 'client' ? ver : '2.3.17') === 0
+        && r[1].indexOf(W.pid === 'air' ? ver : '9.22') === 0
+        && r[2].indexOf(W.pid === 'qc' ? ver : '15.2') === 0;
+  })[0];
+  if (W.pid === 'client' && ver === '2.3.17'){
+    items.push({ s:'ok', t:'版本兼容性', d:'客户端 2.3.17 + AIR 9.22 + 质控 15.2 组合兼容' });
+  } else if (W.pid === 'qc' && ver === '15.2'){
+    items.push({ s:'warn', t:'版本兼容性', d:'湘潭县人民医院质控当前 15.1，需先升级 AIR 节点' });
+  } else {
+    items.push({ s:'ok', t:'版本兼容性', d:'符合兼容矩阵' });
+  }
+  // 2 离线机构
+  var off = HOSP.filter(function (h){ return W.hosp.indexOf(h.id) >= 0 && !h.online; });
+  if (off.length){
+    pass = false;
+    items.push({ s:'bad', t:'目标可达性', d: off.map(function (h){ return h.name; }).join('、') + ' 离线，需导出离线包' });
+  } else {
+    items.push({ s:'ok', t:'目标可达性', d: W.hosp.length + ' 家机构在线，控制通道正常' });
+  }
+  // 3 磁盘
+  var small = W.pid === 'client' ? 1 : 0;
+  if (small && W.hosp.indexOf('H4') >= 0){
+    pass = false;
+    items.push({ s:'bad', t:'磁盘空间', d:'湘潭县人民医院客户端节点剩余 1.2 GB，需 ≥ 3.6 GB（E-1020）' });
+  } else {
+    items.push({ s:'ok', t:'磁盘空间', d:'全部节点剩余空间满足 2 倍更新包大小' });
+  }
+  // 4 授权
+  items.push({ s:'ok', t:'授权与证书', d:'机构授权均有效，安装包签名证书未过期' });
+  return { items: items, pass: pass };
+}
+
+/* ================= 事件绑定 ================= */
+$('btnCompat').onclick = openCompat;
+$('btnNewTask').onclick = openWizard;
+$('btnRefreshRel').onclick = function (){ renderReleases(); toast('已刷新'); };
+$('btnRefreshTask').onclick = function (){ renderTasks(); toast('已刷新'); };
+$('fRelProd').onchange = $('fRelStatus').onchange = $('fRelKw').oninput = renderReleases;
+$('fTaskProd').onchange = $('fTaskStatus').onchange = renderTasks;
+
+document.addEventListener('click', function (e){
+  var t = e.target.closest ? e.target.closest('[data-task],[data-pub],[data-gray],[data-withdraw],[data-retry],[data-rb],[data-skip],[data-close],[data-tclose],[data-wclose],[data-pick],[data-policy],[data-h]') : null;
+  if (!t) return;
+
+  if (t.hasAttribute('data-close') || t.hasAttribute('data-tclose') || t.hasAttribute('data-wclose')){
+    var mk = t.closest('.mask'); if (mk) mk.classList.add('hidden'); return;
+  }
+  if (t.hasAttribute('data-task')){ openTask(t.getAttribute('data-task')); return; }
+
+  if (t.hasAttribute('data-pub')){
+    var r1 = RELEASES.filter(function (x){ return x.id === t.getAttribute('data-pub'); })[0];
+    r1.status = '灰度中'; r1.gray = 10; r1.at = '2026-11-12';
+    renderReleases(); toast(r1.ver + ' 已发布灰度 10%'); return;
+  }
+  if (t.hasAttribute('data-gray')){
+    var r2 = RELEASES.filter(function (x){ return x.id === t.getAttribute('data-gray'); })[0];
+    r2.gray = Math.min(100, r2.gray + 30);
+    if (r2.gray === 100) r2.status = '全量';
+    renderReleases(); toast(r2.ver + ' 灰度扩大至 ' + r2.gray + '%'); return;
+  }
+  if (t.hasAttribute('data-withdraw')){
+    var r3 = RELEASES.filter(function (x){ return x.id === t.getAttribute('data-withdraw'); })[0];
+    r3.status = '已撤回'; r3.gray = 0;
+    renderReleases(); toast(r3.ver + ' 已撤回，客户端不再收到该版本'); return;
+  }
+
+  if (t.hasAttribute('data-retry')){
+    var u1 = taskById(OPEN_TASK).units[+t.getAttribute('data-retry')];
+    u1.state = '进行中'; u1.stage = '下载更新包'; u1.pct = 20; u1.fail = '';
+    renderTask(); toast('已重新下发：' + u1.hosp); return;
+  }
+  if (t.hasAttribute('data-rb')){
+    var u2 = taskById(OPEN_TASK).units[+t.getAttribute('data-rb')];
+    var fromV = u2.to;
+    u2.state = '已回滚'; u2.stage = '已回滚至 ' + u2.from; u2.pct = 0; u2.fail = '';
+    var hh = HOSP.filter(function (x){ return x.id === u2.hid; })[0];
+    if (hh && hh.ver[taskById(OPEN_TASK).pid] === fromV) hh.ver[taskById(OPEN_TASK).pid] = u2.from;
+    ROLLBACKS.unshift({ at:'2026-11-12 10:26', hosp:u2.hosp, pid:taskById(OPEN_TASK).pid,
+      from:fromV, to:u2.from, why:'人工回滚（' + (u2.fail || '版本异常') + '）', by:'VV' });
+    renderTask(); render(); toast('已回滚：' + u2.hosp); return;
+  }
+  if (t.hasAttribute('data-skip')){
+    var u3 = taskById(OPEN_TASK).units[+t.getAttribute('data-skip')];
+    u3.state = '已跳过'; u3.stage = '已跳过'; u3.pct = 0;
+    renderTask(); toast('已跳过：' + u3.hosp); return;
+  }
+
+  if (t.hasAttribute('data-pick')){
+    W.pid = t.getAttribute('data-pick');
+    W.ver = PROD[W.pid].latest;
+    renderWizard(); return;
+  }
+  if (t.hasAttribute('data-policy')){ W.policy = t.getAttribute('data-policy'); renderWizard(); return; }
+  if (t.hasAttribute('data-h')){
+    var hid = t.getAttribute('data-h');
+    if (t.checked){ if (W.hosp.indexOf(hid) < 0) W.hosp.push(hid); }
+    else W.hosp = W.hosp.filter(function (x){ return x !== hid; });
+    renderWizard();
+  }
+});
+
+$('wPrev').onclick = function (){ if (W.step > 1){ W.step--; renderWizard(); } };
+$('wNext').onclick = function (){
+  if (W.step === 1){
+    if (!W.pid){ toast('请选择产品'); return; }
+    W.step = 2; renderWizard(); return;
+  }
+  if (W.step === 2){
+    if (!W.hosp.length){ toast('请至少选择 1 家机构'); return; }
+    W.step = 3; renderWizard(); return;
+  }
+  if (W.step === 3){ W.step = 4; renderWizard(); return; }
+  // 确认下发
+  var pk = preflight();
+  if (!pk.pass){ toast('预检未通过，无法下发'); return; }
+  var id = 'UP' + new Date().getTime().toString().slice(-9);
+  var task = { id:id, pid:W.pid, ver:W.ver, status:'进行中', policy:W.policy,
+    by:'VV', at:'刚刚', units: unitsFor({ pid:W.pid, ver:W.ver }, W.hosp), threshold:0.1 };
+  TASKS.unshift(task);
+  $('mkWizard').classList.add('hidden');
+  document.querySelector('.si[data-view="tasks"]').click();
+  toast('任务已下发：' + id);
+  render();
+  setTimeout(function (){ openTask(id); }, 300);
+};
+
+$('tkPause').onclick = function (){
+  var t = taskById(OPEN_TASK);
+  if (!t) return;
+  if (t.status === '进行中'){ t.status = '已暂停'; toast('任务已暂停'); }
+  else if (t.status === '已暂停'){ t.status = '进行中'; toast('任务已继续'); }
+  renderTask(); render();
+};
+$('tkRollbackAll').onclick = function (){
+  var t = taskById(OPEN_TASK);
+  if (!t) return;
+  t.units.forEach(function (u){
+    if (u.state === '已完成' || u.state === '进行中' || u.state === '失败'){
+      var hh = HOSP.filter(function (x){ return x.id === u.hid; })[0];
+      if (hh) hh.ver[t.pid] = u.from;
+      u.state = '已回滚'; u.pct = 0; u.stage = '已回滚至 ' + u.from; u.fail = '';
+    }
+  });
+  t.status = '已回滚';
+  ROLLBACKS.unshift({ at:'2026-11-12 10:30', hosp:t.units.length + ' 家机构（整批）', pid:t.pid,
+    from:t.ver, to:t.units[0].from, why:'人工整批回滚', by:'VV' });
+  renderTask(); render(); toast('已整批回滚');
+};
+
+render();
+
+</script>
+</body>
+</html>
