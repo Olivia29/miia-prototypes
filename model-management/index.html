@@ -258,7 +258,8 @@ tbody tr:hover{background:#FAFCFF}
   <section class="view hidden" id="vPublish">
     <div class="crumb">模型管理<span class="sep">/</span><b>模型发布</b></div>
     <div class="card">
-      <div class="chd"><h2>模型版本</h2><span class="cnt" id="pCnt">共 0 个版本</span><span class="sp"></span>
+      <div class="chd"><h2>模型版本</h2><span class="cnt" id="pCnt">共 0 个版本</span>
+        <a class="lnk" id="pFlow" style="margin-left:6px;font-size:12.5px">状态流转说明</a><span class="sp"></span>
         <button class="btn" id="pReset">重置</button>
         <button class="btn" id="pRefresh">刷新</button>
         <button class="btn pri" id="pNew">＋ 上传新版本</button></div>
@@ -307,6 +308,43 @@ tbody tr:hover{background:#FAFCFF}
       <div class="pg"><span id="gFoot">—</span></div>
     </div>
   </section>
+</div>
+
+<div class="mask hidden" id="mkFlow">
+  <div class="dlg wide">
+    <div class="dh"><h3>模型版本状态流转</h3><span class="sp"></span><div class="x" data-fl-close>×</div></div>
+    <div class="dbody">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px">
+        <span class="bd wait"><i></i>草稿</span><span style="color:#B9C3D4">→</span>
+        <span class="bd warn"><i></i>待发布</span><span style="color:#B9C3D4">→</span>
+        <span class="bd run"><i></i>灰度中</span><span style="color:#B9C3D4">→</span>
+        <span class="bd ok"><i></i>全量</span><span style="color:#B9C3D4">→</span>
+        <span class="bd fail"><i></i>已停用</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:150px">流转</th><th style="width:150px">触发动作</th><th>前置条件与结果</th></tr></thead>
+        <tbody>
+          <tr><td>草稿 → 待发布</td><td>提交审核</td><td>补全评测指标 + 评测报告后提交，进入待发布</td></tr>
+          <tr><td>待发布 → 灰度中</td><td>发布</td><td>默认按白名单灰度 5 家；此版本才开始对院内节点可见</td></tr>
+          <tr><td>灰度中 → 灰度中</td><td>扩大灰度</td><td>每次 +25 家，最多 200 家；灰度范围只增不减</td></tr>
+          <tr><td>灰度中 → 全量</td><td>转全量</td><td>灰度范围内无失败节点、或人工确认后可转；全部机构可拉取</td></tr>
+          <tr style="background:#FFFBF2"><td><b>灰度中 → 待发布</b></td><td><b>撤回灰度</b></td>
+            <td><b>三种触发</b>：① 人工撤回（指标异常 / 机构反馈问题 / 发错了版本）② 灰度失败率超过阈值自动熔断（默认 10%，可配置）
+              ③ 灰度超期未转全量（可选策略，默认关闭）。<br>
+              撤回后：版本对节点不可见、灰度范围清零；<b>已升级的节点保持当前版本继续运行不回退</b>，
+              需要退回旧版本请到「模型升级」逐节点回滚。</td></tr>
+          <tr><td>灰度中 → 已停用</td><td>停用</td><td>紧急下线，节点不再拉取；在跑的任务不受影响</td></tr>
+          <tr><td>全量 → 已停用</td><td>停用</td><td>需二次确认；不自动回退已升级节点</td></tr>
+          <tr><td>已停用 → 待发布</td><td>启用</td><td><b>重新启用不等于直接上生产</b>：回到待发布，需重新走发布与灰度</td></tr>
+          <tr><td>待发布 → 删除</td><td>删除</td><td>仅未发布版本可删；灰度中 / 全量不允许删除</td></tr>
+        </tbody>
+      </table>
+      <div class="infoBox" style="margin-top:12px">
+        原则：<b>任何版本进入生产都必须经过「发布」这一步</b>。停用后重新启用、灰度撤回后重新发布，都要重新走发布流程，避免"一键恢复即上线"。
+      </div>
+    </div>
+    <div class="dfoot"><span class="sp"></span><button class="btn pri" data-fl-close>知道了</button></div>
+  </div>
 </div>
 
 <div class="mask hidden" id="mkConfirm">
@@ -566,7 +604,7 @@ function renderPublish(){
     var ops = '';
     if (m.status==='草稿') ops = '<a class="lnk" data-fix="'+m.id+'">继续完善</a>';
     else if (m.status==='待发布') ops = '<a class="lnk" data-pub="'+m.id+'">发布</a><a class="lnk warn" data-off="'+m.id+'">删除</a>';
-    else if (m.status==='灰度中') ops = '<a class="lnk" data-wide="'+m.id+'">扩大灰度</a><a class="lnk" data-full="'+m.id+'">转全量</a><a class="lnk warn" data-off="'+m.id+'">停用</a>';
+    else if (m.status==='灰度中') ops = '<a class="lnk" data-wide="'+m.id+'">扩大灰度</a><a class="lnk" data-full="'+m.id+'">转全量</a><a class="lnk" data-revoke="'+m.id+'">撤回灰度</a><a class="lnk warn" data-off="'+m.id+'">停用</a>';
     else if (m.status==='全量') ops = '<a class="lnk warn" data-off="'+m.id+'">停用</a>';
     else ops = '<a class="lnk" data-on="'+m.id+'">启用</a>';
     return '<tr><td class="nm vnum">' + m.ver + '</td>'
@@ -594,6 +632,7 @@ $('pReset').onclick = function (){ ['pfVer','pfBy'].forEach(function(i){ $(i).va
   ['pfModel','pfStatus'].forEach(function(i){ $(i).value=''; }); PD.page=1; renderPublish(); toast('已重置筛选'); };
 $('pRefresh').onclick = function (){ renderPublish(); toast('已刷新'); };
 $('pNew').onclick = function (){ go('upload'); };
+$('pFlow').onclick = function (){ $('mkFlow').classList.remove('hidden'); };
 
 /* ================= 升级 ================= */
 function targetOf(model){
@@ -721,10 +760,23 @@ function confirmBox(title, html, okTxt, fn){
 
 /* ================= 事件代理 ================= */
 document.addEventListener('click', function (e){
-  var t = e.target.closest ? e.target.closest('[data-fix],[data-pub],[data-off],[data-on],[data-wide],[data-full],[data-ug],[data-retry],[data-rb],[data-why],[data-cf-close]') : null;
+  var t = e.target.closest ? e.target.closest('[data-fix],[data-pub],[data-off],[data-on],[data-wide],[data-full],[data-revoke],[data-ug],[data-retry],[data-rb],[data-why],[data-cf-close],[data-fl-close]') : null;
   if (!t) return;
-  if (t.hasAttribute('data-cf-close')){ $('mkConfirm').classList.add('hidden'); return; }
   var byId = function (id){ return MODELS.filter(function (m){ return m.id===id; })[0]; };
+  if (t.hasAttribute('data-cf-close')){ $('mkConfirm').classList.add('hidden'); return; }
+  if (t.hasAttribute('data-fl-close')){ $('mkFlow').classList.add('hidden'); return; }
+  if (t.hasAttribute('data-revoke')){
+    var rv = byId(t.getAttribute('data-revoke'));
+    confirmBox('撤回灰度', '将 <b>' + rv.model + ' ' + rv.ver + '</b> 撤回至「待发布」，灰度范围清零。<br><br>'
+      + '· 版本对院内节点不再可见，<b>已升级的节点保持当前版本继续运行</b>，不会自动回退<br>'
+      + '· 需退回旧版本请到「模型升级」逐节点回滚<br>'
+      + '· 修好后再发布，需重新走灰度', '确认撤回', function (){
+        rv.status='待发布'; rv.gt='none'; rv.gc=0; rv.upd=nowStr();
+        $('mkConfirm').classList.add('hidden'); renderPublish();
+        toast('已撤回灰度：' + rv.model + ' ' + rv.ver + ' → 待发布');
+      });
+    return;
+  }
 
   if (t.hasAttribute('data-fix')){ go('upload'); toast('请补全评测信息后提交'); return; }
   if (t.hasAttribute('data-pub')){
@@ -744,7 +796,8 @@ document.addEventListener('click', function (e){
   }
   if (t.hasAttribute('data-on')){
     var o = byId(t.getAttribute('data-on'));
-    o.status='全量'; o.gt='全量'; o.gc=200; o.upd=nowStr(); renderPublish(); toast('已启用 ' + o.ver); return;
+    o.status='待发布'; o.gt='none'; o.gc=0; o.upd=nowStr(); renderPublish();
+    toast('已启用 ' + o.ver + ' → 待发布，需重新发布'); return;
   }
   if (t.hasAttribute('data-off')){
     var d = byId(t.getAttribute('data-off'));
