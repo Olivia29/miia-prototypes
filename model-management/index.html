@@ -213,7 +213,7 @@ tbody tr:hover{background:#FAFCFF}
                 <option>厂商模型（联影）</option><option>规则引擎</option></select></div>
             <div class="f"><label>适用部位</label>
               <select id="upPart"><option>胸部</option><option>颅脑</option>
-                <option>四肢及关节</option><option>全部位</option></select></div>
+                <option>四肢及关节</option><option>大血管</option><option>全部位</option></select></div>
           </div>
 
           <div class="secT">模型包与运行环境</div>
@@ -452,9 +452,9 @@ var MODELS = [
   { id:'V3', ver:'8.7', model:'颅脑AIR', algo:'自研 AIR', part:'颅脑', status:'全量', gt:'全量', gc:200,
     pkg:'2.4 GB', md5:'2c9a…7f', gpu:'A10 24G', frame:'TensorRT 8.6', sens:96.1, spec:94.3, auc:0.978, sample:3100,
     by:'李工', upd:'2026-10-16 16:40', note:'新增中线偏移测量' },
-  { id:'V4', ver:'7.3', model:'骨龄', algo:'自研 AIR', part:'四肢及关节', status:'已停用', gt:'none', gc:0,
-    pkg:'0.9 GB', md5:'5d33…8b', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.941, sample:1800,
-    by:'张静宇', upd:'2026-11-02 11:20', note:'评估误差 ±0.45 岁' },
+  { id:'V4', ver:'1.2', model:'膝关节AIR', algo:'自研 AIR', part:'四肢及关节', status:'全量', gt:'全量', gc:200,
+    pkg:'1.1 GB', md5:'5d33…8b', gpu:'A10 24G', frame:'TensorRT 8.6', sens:92.4, spec:93.1, auc:0.951, sample:2400,
+    by:'张静宇', upd:'2026-11-02 11:20', note:'膝关节间隙狭窄与骨赘检出' },
   { id:'V5', ver:'15.2', model:'影像质控', algo:'规则引擎', part:'全部位', status:'全量', gt:'全量', gc:200,
     pkg:'260 MB', md5:'8e77…d2', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.927, sample:5600,
     kappa:0.86, by:'钱多多', upd:'2026-11-05 09:12', note:'新增体位不正、遮挡检测' },
@@ -463,7 +463,10 @@ var MODELS = [
     kappa:0.81, by:'钱多多', upd:'2026-11-30 17:25', note:'报告完整性、术语规范性检查' },
   { id:'V7', ver:'15.1', model:'影像质控', algo:'规则引擎', part:'全部位', status:'已停用', gt:'none', gc:0,
     pkg:'250 MB', md5:'c0b2…91', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.915, sample:5200,
-    kappa:0.83, by:'钱多多', upd:'2026-11-05 09:12', note:'首版影像质控' }
+    kappa:0.83, by:'钱多多', upd:'2026-11-05 09:12', note:'首版影像质控' },
+  { id:'V8', ver:'2.0', model:'主动脉CTA', algo:'自研 AIR', part:'大血管', status:'全量', gt:'全量', gc:200,
+    pkg:'2.1 GB', md5:'4e18…6d', gpu:'A10 24G', frame:'TensorRT 8.6', sens:95.2, spec:93.6, auc:0.971, sample:2600,
+    by:'李工', upd:'2026-11-18 10:40', note:'主动脉夹层、动脉瘤检出' }
 ];
 var UPLOADS = [
   { name:'report_qc_15.3.pkg', model:'报告质控', ver:'15.3', size:'210 MB', by:'钱多多', at:'2026-11-30 17:25', st:'已入库' },
@@ -485,9 +488,11 @@ var CUR = {
   '胸部AIR':  ['9.22','9.22','9.21','9.22','9.21','9.21','9.21','9.21'],
   '颅脑AIR':  ['8.7','8.7','8.7','—','—','8.7','—','8.7'],
   '影像质控': ['15.2','15.2','15.2','15.2','15.2','15.1','—','15.1'],
-  '报告质控': ['15.3','—','—','15.3','—','—','—','—']
+  '报告质控': ['15.3','—','—','15.3','—','—','—','—'],
+  '膝关节AIR':['1.2','1.2','1.2','—','—','1.2','—','1.2'],
+  '主动脉CTA':['2.0','2.0','—','—','—','—','—','—']
 };
-var AVAIL = ['胸部AIR','颅脑AIR','影像质控','报告质控'];
+var AVAIL = ['胸部AIR','颅脑AIR','膝关节AIR','主动脉CTA','影像质控','报告质控'];
 var GV = {};  /* GV[model][i] = {s,pct,msg} */
 AVAIL.forEach(function (m){
   GV[m] = HOSP.map(function (h, i){ return { s:'pend', pct:0, msg:'' }; });
@@ -516,11 +521,19 @@ function go(v){ document.querySelector('.si[data-view="'+v+'"]').click(); }
 /* ================= 上传 ================= */
 function fillModels(){
   var t = document.querySelector('input[name=mt]:checked').value;
-  var list = t === 'qc' ? ['影像质控','报告质控'] : ['胸部AIR','颅脑AIR','骨龄'];
+  var list = t === 'qc' ? ['影像质控','报告质控'] : ['胸部AIR','颅脑AIR','膝关节AIR','主动脉CTA'];
   $('upModel').innerHTML = list.map(function (m){ return '<option>'+m+'</option>'; }).join('');
-  $('upPart').value = t === 'qc' ? '全部位' : '胸部';
+  applyPart();
 }
 document.querySelectorAll('input[name=mt]').forEach(function (r){ r.onchange = fillModels; });
+function applyPart(){
+  var m = $('upModel').value;
+  if (m.indexOf('质控')>=0) $('upPart').value = '全部位';
+  else if (m === '主动脉CTA') $('upPart').value = '大血管';
+  else if (m === '膝关节AIR') $('upPart').value = '四肢及关节';
+  else $('upPart').value = '胸部';
+}
+$('upModel').onchange = applyPart;
 
 function renderQ(){
   $('qpCnt').textContent = '共 ' + UPLOADS.length + ' 条';
@@ -844,13 +857,13 @@ $('cfOk').onclick = function (){ if (CF) CF(); };
 /* ================= 启动 ================= */
 upInit(); fillModels(); renderQ();
 (function (){
-  var names = [];
+  var names = ['胸部AIR','颅脑AIR','膝关节AIR','主动脉CTA','影像质控','报告质控'];
   MODELS.forEach(function (m){ if (names.indexOf(m.model)<0) names.push(m.model); });
   $('pfModel').innerHTML = '<option value="">全部</option>'
     + names.map(function (n){ return '<option>' + n + '</option>'; }).join('');
 })();
 renderPublish();
-['胸部AIR','颅脑AIR','影像质控','报告质控'].forEach(function (m){ initStates(m); });
+AVAIL.forEach(function (m){ initStates(m); });
 
 </script>
 
