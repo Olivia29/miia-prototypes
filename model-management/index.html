@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型管理 · MIIA-AI</title>
+<style>
+:root{
+  --brand:#2F5BFF; --brand2:#4E7BFF; --ink:#16202E; --ink2:#4E5A6E; --ink3:#8592A6;
+  --line:#E4E9F2; --line2:#EFF2F7; --bg:#F6F8FB; --card:#FFFFFF;
+  --ok:#0E8A7C; --okbg:#E7F6F3; --warn:#B26A00; --warnbg:#FFF4E2;
+  --fail:#C6352F; --failbg:#FDECEB; --run:#2F5BFF; --runbg:#EAF0FF;
+  --side:#1B2436; --side2:#141C2B; --sidetxt:#A8B4C8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+.top{height:56px;background:linear-gradient(90deg,#101A2B,#1B2C4F);display:flex;align-items:center;padding:0 20px;gap:12px;color:#fff;position:sticky;top:0;z-index:40}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#00A398,#2F5BFF);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.5px}
+.brand{font-size:14px;font-weight:600}
+.brand em{font-style:normal;color:#8FA6CC;font-weight:400;font-size:12px;margin-left:8px}
+.tsp{flex:1}
+.tinfo{display:flex;align-items:center;gap:14px;font-size:12px;color:#C6D2E6}
+.av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2F5BFF,#00A398);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.main{display:flex;min-height:calc(100vh - 56px)}
+.side{width:196px;background:linear-gradient(180deg,var(--side),var(--side2));padding:10px 0;flex-shrink:0}
+.gt{height:38px;display:flex;align-items:center;gap:9px;padding:0 16px;color:#8C9AB0;font-size:12.5px;cursor:default}
+.gt .ic{width:5px;height:5px;border-radius:50%;background:#3A4761}
+.gt .arr{margin-left:auto;font-size:9px;color:#5B6A85}
+.si{height:34px;display:flex;align-items:center;padding:0 16px 0 30px;color:var(--sidetxt);font-size:12.5px;cursor:pointer;position:relative}
+.si:hover{color:#fff;background:rgba(255,255,255,.04)}
+.si.on{color:#fff;background:linear-gradient(90deg,rgba(47,91,255,.28),rgba(47,91,255,.04))}
+.si.on:before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:#4E7BFF}
+.si.dis{color:#5C6880;cursor:not-allowed}
+.view{padding:16px 20px 28px;flex:1;min-width:0}
+.hidden{display:none!important}
+.crumb{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.crumb b{color:var(--ink2);font-weight:600}
+.crumb .sep{margin:0 6px;color:#C7CFDC}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(16,26,43,.03)}
+.chd{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.chd h2{font-size:14.5px;font-weight:600}
+.cnt{font-size:12px;color:var(--ink3)}
+.sp{flex:1}
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:12.5px;color:var(--ink2);cursor:pointer;transition:.14s}
+.btn:hover{border-color:#C6D3E8;color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:#2549DB;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fbar{display:flex;flex-wrap:wrap;gap:10px 14px;padding:14px 16px;border-bottom:1px solid var(--line2);background:#FCFDFF;border-radius:10px 10px 0 0}
+.fi{display:flex;align-items:center;gap:7px}
+.fi label{font-size:12px;color:var(--ink2);white-space:nowrap}
+.inp,.sel{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;font-size:12.5px;color:var(--ink);background:#fff;outline:none;width:132px}
+.inp.sm{width:112px}
+.inp:focus,.sel:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,91,255,.1)}
+.tw{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:#F5F7FA;color:var(--ink2);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tbody tr:hover{background:#FAFCFF}
+.nm{font-weight:600;color:var(--ink)}
+.sub{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.vnum{font-variant-numeric:tabular-nums}
+.bd{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.bd i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.bd.ok{color:var(--ok);background:var(--okbg)}
+.bd.warn{color:var(--warn);background:var(--warnbg)}
+.bd.fail{color:var(--fail);background:var(--failbg)}
+.bd.run{color:var(--run);background:var(--runbg)}
+.bd.wait{color:#5B6A85;background:#F0F3F8}
+.lnk{color:var(--brand);cursor:pointer;margin-right:10px;font-size:12.5px}
+.lnk:hover{text-decoration:underline}
+.lnk.warn{color:var(--fail)}
+.lnk.dis{color:#B9C2D0;cursor:not-allowed;text-decoration:none}
+.pg{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:12px;color:var(--ink3)}
+.pg select{height:28px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:12px;padding:0 6px}
+.p{min-width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer;padding:0 8px}
+.p.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.p:disabled{opacity:.4;cursor:not-allowed}
+/* 上传页两栏 */
+.layout2{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.phd{padding:13px 16px;border-bottom:1px solid var(--line2);font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:10px}
+.pbody{padding:16px}
+.secT{font-size:12px;font-weight:600;color:var(--ink2);margin:16px 0 10px;padding-left:8px;border-left:3px solid var(--brand);line-height:1.2}
+.secT:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 14px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+.f label{font-size:12px;color:var(--ink2)}
+.f input[type=text],.f input:not([type]),.f select,.f textarea{height:34px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font:inherit;font-size:12.5px;color:var(--ink);outline:none;width:100%}
+.f textarea{height:64px;padding:8px 10px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,91,255,.1)}
+.req{color:#E5484D;margin-left:2px}
+.hint{font-size:11.5px;color:var(--ink3);line-height:1.6}
+.radioRow{display:flex;gap:18px;align-items:center;height:34px}
+.radioRow label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.infoBox{background:#F7F9FE;border:1px solid #E6ECFA;border-radius:8px;padding:10px 12px;font-size:12px;color:var(--ink2);line-height:1.8}
+/* 上传组件 */
+.up{border:1px dashed #C9D3E2;border-radius:8px;padding:14px;background:#FCFDFF;cursor:pointer;transition:.15s}
+.up:hover{border-color:var(--brand2);background:#F8FAFF}
+.up.drag{border-color:var(--brand);background:#F0F5FF}
+.up.has{border-style:solid;border-color:#DCE4F2;background:#fff;cursor:default}
+.up .t1{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.up .t1 .ic{width:22px;height:22px;border-radius:6px;background:#EAF0FF;color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.up .t2{font-size:11.5px;color:var(--ink3);margin-top:6px;line-height:1.6}
+.up .file{display:flex;align-items:center;gap:10px}
+.up .fn{font-size:12.5px;font-weight:600;color:var(--ink);word-break:break-all}
+.up .fs{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.up .reup,.up .del{font-size:12px;cursor:pointer;white-space:nowrap}
+.up .reup{color:var(--brand)}
+.up .del{color:var(--fail)}
+.pgwrap{margin-top:10px}
+.pgtrack{height:5px;background:#EDF1F8;border-radius:3px;overflow:hidden}
+.pgtrack i{display:block;height:100%;background:linear-gradient(90deg,#2F5BFF,#00A398);border-radius:3px;transition:width .18s}
+.pgtxt{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:5px}
+.bad{font-size:11.5px;color:var(--fail);margin-top:6px}
+/* 指标 */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#F8FAFE;border:1px solid #E9EEF8;border-radius:8px;padding:10px 12px}
+.metric .k{font-size:11.5px;color:var(--ink3)}
+.metric .v{font-size:18px;font-weight:700;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+.metric .v small{font-size:11px;color:var(--ink3);font-weight:500;margin-left:2px}
+.metric input{border:none;outline:none;background:transparent;font-size:18px;font-weight:700;width:70px;font-variant-numeric:tabular-nums}
+/* 上传记录 */
+.qlist{max-height:520px;overflow:auto}
+.qi{padding:12px 16px;border-bottom:1px solid var(--line2);display:flex;gap:10px}
+.qi:last-child{border-bottom:none}
+.qi .qi-main{flex:1;min-width:0}
+.qi .qi-t{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.qi .qi-s{font-size:11.5px;color:var(--ink3);margin-top:3px}
+/* 升级页 */
+.sumrow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.sitem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 16px}
+.sitem .k{font-size:11.5px;color:var(--ink3)}
+.sitem .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.sitem .v.ok{color:var(--ok)}.sitem .v.run{color:var(--run)}.sitem .v.fail{color:var(--fail)}.sitem .v.warn{color:var(--warn)}
+.verc{font-variant-numeric:tabular-nums;font-size:12.5px}
+.verc .a{color:var(--ink3)}
+.verc .arw{color:#B9C3D4;margin:0 5px}
+.verc .b{font-weight:600;color:var(--brand)}
+.mini{display:flex;align-items:center;gap:8px;min-width:118px}
+.minitrack{flex:1;height:4px;background:#EDF1F8;border-radius:2px;overflow:hidden}
+.minitrack i{display:block;height:100%;background:var(--run);transition:width .2s}
+.minitrack.f i{background:var(--fail)}
+.minitrack.d i{background:var(--ok)}
+.mini span{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;width:30px;text-align:right}
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(16,26,43,.42);display:flex;align-items:center;justify-content:center;z-index:80;padding:24px}
+.dlg{width:min(660px,94vw);max-height:92vh;background:#fff;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(16,26,43,.22)}
+.dlg.wide{width:min(860px,95vw)}
+.dh{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line2)}
+.dh h3{font-size:15px;font-weight:600}
+.dh .x{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--ink3);cursor:pointer;font-size:17px}
+.dh .x:hover{background:#F2F5FA;color:var(--ink)}
+.dbody{padding:18px;overflow:auto}
+.dfoot{display:flex;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line2)}
+.tip{font-size:12px;color:var(--fail)}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,12px);background:rgba(22,32,46,.94);color:#fff;font-size:12.5px;padding:9px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.22s;z-index:120}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.chk{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;margin-bottom:6px;font-size:12.5px;cursor:pointer}
+.chk:hover{background:#FAFCFF}
+.chk .d{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+.chklist{max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">YH</div>
+  <div class="brand">MIIA-AI<em>模型管理</em></div>
+  <div class="tsp"></div>
+  <div class="tinfo"><span>影禾医脉 · 平台运营</span><span class="av">VV</span></div>
+</header>
+
+<div class="main">
+  <aside class="side">
+    <div class="gt"><span class="ic"></span>实施管理</div>
+    <div class="gt"><span class="ic"></span>应用中心</div>
+    <div class="gt"><span class="ic"></span>数据队列</div>
+    <div class="gt"><span class="ic"></span>统计分析</div>
+    <div class="gt"><span class="ic"></span>AI工具管理</div>
+    <div class="gt"><span class="ic"></span>客户端管理</div>
+    <div class="si dis" data-out="1">发布管理</div>
+    <div class="si dis" data-out="1">用户反馈</div>
+    <div class="gt"><span class="ic"></span>模型管理<span class="arr">▼</span></div>
+    <div class="si on" data-view="upload">模型上传</div>
+    <div class="si" data-view="publish">模型发布</div>
+    <div class="si" data-view="upgrade">模型升级</div>
+    <div class="gt"><span class="ic"></span>系统维护</div>
+  </aside>
+
+  <!-- ================= 模型上传 ================= -->
+  <section class="view" id="vUpload">
+    <div class="crumb">模型管理<span class="sep">/</span><b>模型上传</b></div>
+    <div class="layout2">
+      <div class="panel">
+        <div class="phd">上传模型版本<span class="sp"></span>
+          <span class="sub">上传后的版本为「草稿」，需在「模型发布」提交发布</span></div>
+        <div class="pbody">
+          <div class="secT">模型信息</div>
+          <div class="g2">
+            <div class="f"><label>模型类型<span class="req">*</span></label>
+              <div class="radioRow">
+                <label><input type="radio" name="mt" value="air" checked>AIR 报告模型</label>
+                <label><input type="radio" name="mt" value="qc">质控模型</label>
+              </div></div>
+            <div class="f"><label>模型名称<span class="req">*</span></label>
+              <select id="upModel"></select></div>
+            <div class="f"><label>版本号<span class="req">*</span></label>
+              <input id="upVer" placeholder="如 9.23 / 15.3"><div class="hint">只升不降，入库后不可修改</div></div>
+            <div class="f"><label>算法类型</label>
+              <select id="upAlgo"><option>自研 AIR</option><option>厂商模型（推想）</option>
+                <option>厂商模型（联影）</option><option>规则引擎</option></select></div>
+            <div class="f"><label>适用部位</label>
+              <select id="upPart"><option>胸部</option><option>颅脑</option>
+                <option>四肢及关节</option><option>全部位</option></select></div>
+          </div>
+
+          <div class="secT">模型包与运行环境</div>
+          <div class="f full"><label>模型包<span class="req">*</span></label><div class="up" data-up="mpkg"></div>
+            <div class="hint">支持 .pkg / .onnx / .pt / .zip，单文件 ≤ 5 GB；上传后自动计算 MD5，供院内节点校验完整性</div></div>
+          <div class="g2" style="margin-top:12px">
+            <div class="f"><label>推理框架</label>
+              <select id="upFrame"><option>TensorRT 8.6</option><option>ONNX Runtime 1.16</option>
+                <option>PyTorch 2.1</option></select></div>
+            <div class="f"><label>GPU 要求</label>
+              <select id="upGpu"><option>A10 24G（推荐）</option><option>T4 16G</option>
+                <option>L4 24G</option><option>仅 CPU</option></select></div>
+          </div>
+
+          <div class="secT">评测结果<span class="req">*</span></div>
+          <div class="metrics">
+            <div class="metric"><div class="k">敏感度</div><div class="v"><input id="upSens" placeholder="—"><small>%</small></div></div>
+            <div class="metric"><div class="k">特异度</div><div class="v"><input id="upSpec" placeholder="—"><small>%</small></div></div>
+            <div class="metric"><div class="k">AUC</div><div class="v"><input id="upAuc" placeholder="—"></div></div>
+            <div class="metric"><div class="k">测试集</div><div class="v"><input id="upSample" placeholder="—"><small>例</small></div></div>
+          </div>
+          <div class="f" style="margin-top:12px"><label>评测报告<span class="req">*</span></label><div class="up" data-up="mrep"></div>
+            <div class="hint">PDF，≤ 50 MB。无评测报告的版本不能提交发布</div></div>
+
+          <div class="dfoot" style="padding:16px 0 0;border-top:1px solid var(--line2);margin-top:18px">
+            <span class="tip" id="upTip"></span><span class="sp"></span>
+            <button class="btn" id="upClear">清空</button>
+            <button class="btn" id="upDraft">保存草稿</button>
+            <button class="btn pri" id="upSubmit">提交发布审核</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="phd">最近上传<span class="sp"></span><span class="cnt" id="qpCnt"></span></div>
+        <div class="qlist" id="qList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 模型发布 ================= -->
+  <section class="view hidden" id="vPublish">
+    <div class="crumb">模型管理<span class="sep">/</span><b>模型发布</b></div>
+    <div class="card">
+      <div class="chd"><h2>模型版本</h2><span class="cnt" id="pCnt">共 0 个版本</span><span class="sp"></span>
+        <button class="btn" id="pReset">重置</button>
+        <button class="btn" id="pRefresh">刷新</button>
+        <button class="btn pri" id="pNew">＋ 上传新版本</button></div>
+      <div class="fbar">
+        <div class="fi"><label>版本号</label><input class="inp" id="pfVer" placeholder="请输入"></div>
+        <div class="fi"><label>模型</label><select class="sel" id="pfModel"><option value="">全部</option></select></div>
+        <div class="fi"><label>状态</label><select class="sel" id="pfStatus">
+          <option value="">全部</option><option>草稿</option><option>待发布</option>
+          <option>灰度中</option><option>全量</option><option>已停用</option></select></div>
+        <div class="fi"><label>上传人</label><input class="inp sm" id="pfBy" placeholder="请输入"></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>版本号</th><th>模型 / 算法</th><th>评测指标</th><th>状态</th><th>灰度范围</th>
+            <th>模型包</th><th>运行环境</th><th>上传人</th><th>更新时间</th><th>操作</th></tr></thead>
+          <tbody id="pTb"></tbody>
+        </table>
+      </div>
+      <div class="pg" id="pPg"></div>
+    </div>
+  </section>
+
+  <!-- ================= 模型升级 ================= -->
+  <section class="view hidden" id="vUpgrade">
+    <div class="crumb">模型管理<span class="sep">/</span><b>模型升级</b></div>
+    <div class="sumrow">
+      <div class="sitem"><div class="k">节点总数</div><div class="v" id="sTotal">0</div></div>
+      <div class="sitem"><div class="k">已是最新</div><div class="v ok" id="sDone">0</div></div>
+      <div class="sitem"><div class="k">待升级</div><div class="v warn" id="sPend">0</div></div>
+      <div class="sitem"><div class="k">升级中</div><div class="v run" id="sRun">0</div></div>
+      <div class="sitem"><div class="k">失败 / 阻断</div><div class="v fail" id="sFail">0</div></div>
+    </div>
+    <div class="card">
+      <div class="chd"><h2>机构推理节点</h2><span class="sub" id="updSub"></span><span class="sp"></span>
+        <select class="sel" id="ugModel" style="width:150px"></select>
+        <select class="sel" id="ugTarget" style="width:130px"></select>
+        <button class="btn" id="ugPre">兼容性预检</button>
+        <button class="btn pri" id="ugAll">批量升级</button></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>机构</th><th>部署形态</th><th>节点数</th><th>当前版本</th><th>目标版本</th>
+            <th>状态</th><th>进度</th><th>操作</th></tr></thead>
+          <tbody id="gTb"></tbody>
+        </table>
+      </div>
+      <div class="pg"><span id="gFoot">—</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="mask hidden" id="mkConfirm">
+  <div class="dlg" style="width:min(460px,92vw)">
+    <div class="dh"><h3 id="cfTitle">确认</h3><span class="sp"></span><div class="x" data-cf-close>×</div></div>
+    <div class="dbody"><div id="cfBody" style="font-size:12.5px;line-height:1.9;color:#4E5A6E"></div></div>
+    <div class="dfoot"><span class="sp"></span><button class="btn" data-cf-close>取消</button>
+      <button class="btn pri" id="cfOk">确定</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h);
+  t._h=setTimeout(function(){ t.classList.remove('on'); },2400); }
+function nowStr(){ var d=new Date(),p=function(n){return n<10?'0'+n:n;};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtSize(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB';
+  if(b<1073741824)return (b/1048576).toFixed(1)+' MB'; return (b/1073741824).toFixed(2)+' GB'; }
+function fakeMd5(n){ var h=0; for(var i=0;i<n.length;i++) h=(h*31+n.charCodeAt(i))>>>0;
+  return (h.toString(16)+'00000000').slice(0,4)+'…'+(h^0x9e3779b9).toString(16).slice(-2); }
+
+/* ================= 上传组件 ================= */
+var UCFG = {
+  mpkg:{ label:'模型包', accept:['.pkg','.onnx','.pt','.zip'], maxMB:5120, hint:'模型权重包' },
+  mrep:{ label:'评测报告', accept:['.pdf'], maxMB:50, hint:'评测报告 PDF' }
+};
+var UP = {};
+function upInit(){
+  document.querySelectorAll('[data-up]').forEach(function (el){
+    var key = el.getAttribute('data-up'), cfg = UCFG[key];
+    UP[key] = { file:null, pct:0, done:false, md5:'', timer:null };
+    el.innerHTML = '<div class="upbody"></div>';
+    var inp = document.createElement('input');
+    inp.type='file'; inp.style.display='none'; inp.accept = cfg.accept.join(',');
+    inp.setAttribute('data-upin', key);
+    inp.onchange = function (){ if(this.files&&this.files[0]) addFile(key,this.files[0]); this.value=''; };
+    el.appendChild(inp);
+    el.onclick = function (e){
+      if (e.target.classList.contains('del')||e.target.classList.contains('reup')) return;
+      if (!UP[key].file) inp.click();
+    };
+    el.ondragover = function (e){ e.preventDefault(); el.classList.add('drag'); };
+    el.ondragleave = function (){ el.classList.remove('drag'); };
+    el.ondrop = function (e){ e.preventDefault(); el.classList.remove('drag');
+      var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) addFile(key, f); };
+    paintUp(key);
+  });
+}
+function paintUp(key){
+  var el = document.querySelector('[data-up="'+key+'"]'), box = el.querySelector('.upbody');
+  var st = UP[key], cfg = UCFG[key];
+  el.classList.toggle('has', !!st.file && st.done);
+  if (!st.file){
+    box.innerHTML = '<div class="t1"><span class="ic">↑</span>'+cfg.label+'　'+cfg.hint+'</div>'
+      +'<div class="t2">点击选择文件，或拖拽到此处　·　支持 '+cfg.accept.join(' / ')+'　·　≤ '+cfg.maxMB+' MB</div>';
+    return;
+  }
+  var body = '<div class="file"><div style="flex:1;min-width:0">'
+    +'<div class="fn">'+esc(st.file.name)+'</div>'
+    +'<div class="fs">'+fmtSize(st.file.size)+(st.done?'　·　MD5 '+st.md5:'')+'</div></div>'
+    +'<span class="sp"></span>'+(st.done?'<a class="reup">重新上传</a>　<a class="del">删除</a>':'')+'</div>';
+  if (!st.done) body += '<div class="pgwrap"><div class="pgtrack"><i style="width:'+Math.round(st.pct)+'%"></i></div>'
+    +'<div class="pgtxt"><span>上传中…</span><span>'+Math.round(st.pct)+'%</span></div></div>';
+  box.innerHTML = body;
+  var del = el.querySelector('.del'), reup = el.querySelector('.reup');
+  if (del) del.onclick = function (e){ e.stopPropagation(); clearUp(key); };
+  if (reup) reup.onclick = function (e){ e.stopPropagation();
+    var i = el.querySelector('input[type=file]'); if (i) i.click(); };
+}
+function clearUp(key){
+  var st = UP[key]; if (st && st.timer) clearInterval(st.timer);
+  UP[key] = { file:null, pct:0, done:false, md5:'', timer:null };
+  paintUp(key);
+}
+function addFile(key, f){
+  var cfg = UCFG[key], ext = '.'+f.name.split('.').pop().toLowerCase();
+  if (cfg.accept.indexOf(ext)<0){ toast('不支持的文件格式：'+ext+'，请上传 '+cfg.accept.join(' / ')); return; }
+  if (f.size > cfg.maxMB*1024*1024){ toast('文件超过 '+cfg.maxMB+' MB 限制'); return; }
+  var st = UP[key]; if (st.timer) clearInterval(st.timer);
+  UP[key] = { file:f, pct:0, done:false, md5:'', timer:null };
+  var self = UP[key];
+  paintUp(key);
+  self.timer = setInterval(function (){
+    self.pct = Math.min(100, self.pct + 5 + Math.random()*16);
+    if (self.pct >= 100){ self.pct=100; self.done=true; self.md5=fakeMd5(f.name);
+      clearInterval(self.timer); self.timer=null; }
+    paintUp(key);
+  }, 120);
+}
+function upReady(k){ return UP[k] && UP[k].done; }
+function upName(k){ return UP[k] && UP[k].file ? UP[k].file.name : null; }
+
+/* ================= 数据 ================= */
+var MODELS = [
+  { id:'V1', ver:'9.22', model:'胸部AIR', algo:'自研 AIR', part:'胸部', status:'灰度中', gt:'白名单', gc:12,
+    pkg:'1.8 GB', md5:'9f2c…a1', gpu:'A10 24G', frame:'TensorRT 8.6', sens:94.2, spec:91.8, auc:0.962, sample:4200,
+    by:'张静宇', upd:'2026-11-08 15:02', note:'提升 8mm 以下实性结节检出' },
+  { id:'V2', ver:'9.21', model:'胸部AIR', algo:'自研 AIR', part:'胸部', status:'全量', gt:'全量', gc:200,
+    pkg:'1.8 GB', md5:'7b41…c9', gpu:'A10 24G', frame:'TensorRT 8.6', sens:93.6, spec:91.2, auc:0.958, sample:4200,
+    by:'张静宇', upd:'2026-10-12 09:31', note:'优化肺叶分割' },
+  { id:'V3', ver:'8.7', model:'颅脑AIR', algo:'自研 AIR', part:'颅脑', status:'全量', gt:'全量', gc:200,
+    pkg:'2.4 GB', md5:'2c9a…7f', gpu:'A10 24G', frame:'TensorRT 8.6', sens:96.1, spec:94.3, auc:0.978, sample:3100,
+    by:'李工', upd:'2026-10-16 16:40', note:'新增中线偏移测量' },
+  { id:'V4', ver:'7.3', model:'骨龄', algo:'自研 AIR', part:'四肢及关节', status:'已停用', gt:'none', gc:0,
+    pkg:'0.9 GB', md5:'5d33…8b', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.941, sample:1800,
+    by:'张静宇', upd:'2026-11-02 11:20', note:'评估误差 ±0.45 岁' },
+  { id:'V5', ver:'15.2', model:'影像质控', algo:'规则引擎', part:'全部位', status:'全量', gt:'全量', gc:200,
+    pkg:'260 MB', md5:'8e77…d2', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.927, sample:5600,
+    kappa:0.86, by:'钱多多', upd:'2026-11-05 09:12', note:'新增体位不正、遮挡检测' },
+  { id:'V6', ver:'15.3', model:'报告质控', algo:'规则引擎', part:'全部位', status:'待发布', gt:'none', gc:0,
+    pkg:'210 MB', md5:'1a4c…33', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.903, sample:4800,
+    kappa:0.81, by:'钱多多', upd:'2026-11-30 17:25', note:'报告完整性、术语规范性检查' },
+  { id:'V7', ver:'15.1', model:'影像质控', algo:'规则引擎', part:'全部位', status:'已停用', gt:'none', gc:0,
+    pkg:'250 MB', md5:'c0b2…91', gpu:'T4 16G', frame:'ONNX Runtime 1.16', sens:null, spec:null, auc:0.915, sample:5200,
+    kappa:0.83, by:'钱多多', upd:'2026-11-05 09:12', note:'首版影像质控' }
+];
+var UPLOADS = [
+  { name:'report_qc_15.3.pkg', model:'报告质控', ver:'15.3', size:'210 MB', by:'钱多多', at:'2026-11-30 17:25', st:'已入库' },
+  { name:'image_qc_15.2.pkg', model:'影像质控', ver:'15.2', size:'260 MB', by:'钱多多', at:'2026-11-05 09:12', st:'已发布' },
+  { name:'chest_air_9.22.pkg', model:'胸部AIR', ver:'9.22', size:'1.8 GB', by:'张静宇', at:'2026-11-08 14:20', st:'已发布' }
+];
+var HOSP = [
+  { h:'四川大学华西医院',   form:'私有化', n:2, gpu:'A10 24G' },
+  { h:'湘潭市中心医院',     form:'私有化', n:1, gpu:'A10 24G' },
+  { h:'湘潭市第一人民医院', form:'私有化', n:1, gpu:'A10 24G' },
+  { h:'湘潭市妇幼保健院',   form:'云部署', n:1, gpu:'A10 24G' },
+  { h:'湘潭县人民医院',     form:'私有化', n:1, gpu:'T4 16G'  },
+  { h:'湘乡市人民医院',     form:'私有化', n:1, gpu:'A10 24G' },
+  { h:'韶山市人民医院',     form:'离线',   n:1, gpu:'T4 16G'  },
+  { h:'湘潭市中医医院',     form:'私有化', n:1, gpu:'L4 24G'  }
+];
+/* 每个模型在各机构的当前版本 */
+var CUR = {
+  '胸部AIR':  ['9.22','9.22','9.21','9.22','9.21','9.21','9.21','9.21'],
+  '颅脑AIR':  ['8.7','8.7','8.7','—','—','8.7','—','8.7'],
+  '影像质控': ['15.2','15.2','15.2','15.2','15.2','15.1','—','15.1'],
+  '报告质控': ['15.3','—','—','15.3','—','—','—','—']
+};
+var AVAIL = ['胸部AIR','颅脑AIR','影像质控','报告质控'];
+var GV = {};  /* GV[model][i] = {s,pct,msg} */
+AVAIL.forEach(function (m){
+  GV[m] = HOSP.map(function (h, i){ return { s:'pend', pct:0, msg:'' }; });
+});
+var VIEW='upload', PD = { page:1, size:10 };
+var CUR_MODEL = '胸部AIR';
+
+/* ================= 视图 ================= */
+document.querySelectorAll('.si[data-view]').forEach(function (el){
+  el.onclick = function (){
+    document.querySelectorAll('.si[data-view]').forEach(function (x){ x.classList.remove('on'); });
+    this.classList.add('on');
+    VIEW = this.getAttribute('data-view');
+    $('vUpload').classList.toggle('hidden', VIEW!=='upload');
+    $('vPublish').classList.toggle('hidden', VIEW!=='publish');
+    $('vUpgrade').classList.toggle('hidden', VIEW!=='upgrade');
+    if (VIEW==='publish') renderPublish();
+    if (VIEW==='upgrade') renderUpgrade();
+  };
+});
+document.querySelectorAll('.si[data-out]').forEach(function (el){
+  el.onclick = function (){ toast('客户端管理保持现状，本次不涉及'); };
+});
+function go(v){ document.querySelector('.si[data-view="'+v+'"]').click(); }
+
+/* ================= 上传 ================= */
+function fillModels(){
+  var t = document.querySelector('input[name=mt]:checked').value;
+  var list = t === 'qc' ? ['影像质控','报告质控'] : ['胸部AIR','颅脑AIR','骨龄'];
+  $('upModel').innerHTML = list.map(function (m){ return '<option>'+m+'</option>'; }).join('');
+  $('upPart').value = t === 'qc' ? '全部位' : '胸部';
+}
+document.querySelectorAll('input[name=mt]').forEach(function (r){ r.onchange = fillModels; });
+
+function renderQ(){
+  $('qpCnt').textContent = '共 ' + UPLOADS.length + ' 条';
+  $('qList').innerHTML = UPLOADS.map(function (u){
+    var cls = u.st === '已发布' ? 'ok' : (u.st === '已入库' ? 'run' : 'wait');
+    return '<div class="qi"><div class="qi-main"><div class="qi-t">' + esc(u.name)
+      + '<span class="bd ' + cls + '"><i></i>' + u.st + '</span></div>'
+      + '<div class="qi-s">' + u.model + ' ' + u.ver + '　·　' + u.size + '　·　' + u.by + '　·　' + u.at + '</div>'
+      + '</div></div>';
+  }).join('');
+}
+function clearForm(){
+  $('upVer').value=''; ['upSens','upSpec','upAuc','upSample'].forEach(function(id){ $(id).value=''; });
+  clearUp('mpkg'); clearUp('mrep'); $('upTip').textContent='';
+}
+$('upClear').onclick = function (){ clearForm(); toast('已清空'); };
+$('upDraft').onclick = function (){ submitUpload(true); };
+$('upSubmit').onclick = function (){ submitUpload(false); };
+function submitUpload(draft){
+  var model = $('upModel').value, ver = $('upVer').value.trim(), miss = [];
+  if (!ver) miss.push('版本号');
+  if (!upReady('mpkg')) miss.push('模型包');
+  if (MODELS.some(function (m){ return m.model===model && m.ver===ver && ver; })) { toast('版本号已存在'); return; }
+  if (!draft){
+    if (model.indexOf('质控')<0){
+      if (!$('upSens').value) miss.push('敏感度');
+      if (!$('upSpec').value) miss.push('特异度');
+      if (!$('upAuc').value) miss.push('AUC');
+    }
+    if (!$('upSample').value) miss.push('测试集样本');
+    if (!upReady('mrep')) miss.push('评测报告');
+  }
+  if (miss.length){ $('upTip').textContent = '请补全：' + miss.join('、'); toast('请补全：' + miss.join('、')); return; }
+  var id = 'V' + (MODELS.length + 1) + '_' + Date.now().toString().slice(-3);
+  MODELS.unshift({ id:id, ver:ver, model:model, algo:$('upAlgo').value, part:$('upPart').value,
+    status: draft ? '草稿' : '待发布', gt:'none', gc:0, pkg: fmtSize(UP.mpkg.file.size), md5:UP.mpkg.md5,
+    gpu:$('upGpu').value, frame:$('upFrame').value,
+    sens:+$('upSens').value||null, spec:+$('upSpec').value||null, auc:+$('upAuc').value||null,
+    sample:+$('upSample').value||0, by:'VV', upd:nowStr(), note:'' });
+  UPLOADS.unshift({ name: upName('mpkg'), model:model, ver:ver, size: fmtSize(UP.mpkg.file.size),
+    by:'VV', at: nowStr(), st:'已入库' });
+  renderQ(); clearForm(); $('upTip').textContent='';
+  toast(draft ? '已保存草稿：' + model + ' ' + ver : '已入库并提交发布审核：' + model + ' ' + ver);
+}
+
+/* ================= 发布 ================= */
+function pRows(){
+  var ver = $('pfVer').value.trim(), mo = $('pfModel').value, st = $('pfStatus').value, by = $('pfBy').value.trim();
+  var rows = MODELS.filter(function (m){
+    if (ver && m.ver.indexOf(ver)<0) return false;
+    if (mo && m.model!==mo) return false;
+    if (st && m.status!==st) return false;
+    if (by && m.by.indexOf(by)<0) return false;
+    return true;
+  });
+  rows.sort(function (a,b){
+    var fa = a.model.indexOf('质控')>=0?1:0, fb = b.model.indexOf('质控')>=0?1:0;
+    if (fa!==fb) return fa-fb;
+    return parseFloat(b.ver)-parseFloat(a.ver);
+  });
+  return rows;
+}
+function stBadge(s){
+  var m = { '草稿':'wait', '待发布':'warn', '灰度中':'run', '全量':'ok', '已停用':'fail' };
+  return '<span class="bd ' + (m[s]||'wait') + '"><i></i>' + s + '</span>';
+}
+function renderPublish(){
+  var list = pRows(), maxP = Math.max(1, Math.ceil(list.length/PD.size));
+  if (PD.page > maxP) PD.page = maxP;
+  var show = list.slice((PD.page-1)*PD.size, PD.page*PD.size);
+  $('pCnt').textContent = '共 ' + list.length + ' 个版本';
+  $('pTb').innerHTML = show.map(function (m){
+    var qc = m.model.indexOf('质控')>=0;
+    var metric = qc
+      ? '<div class="nm">Kappa ' + (m.kappa||'—') + '</div><div class="sub">测试集 ' + m.sample + ' 例</div>'
+      : '<div class="nm">' + (m.sens==null?'—':m.sens+'%') + ' / ' + (m.spec==null?'—':m.spec+'%') + '</div>'
+        + '<div class="sub">敏感度 / 特异度 · AUC ' + m.auc + '</div>';
+    var gray = m.gt==='none' ? '<span class="sub">未发布</span>'
+      : (m.gt==='全量' ? '<span class="nm" style="color:#0E8A7C">全部机构</span>'
+        : '<span class="nm" style="color:#2F5BFF">' + m.gc + ' 家机构</span>');
+    var ops = '';
+    if (m.status==='草稿') ops = '<a class="lnk" data-fix="'+m.id+'">继续完善</a>';
+    else if (m.status==='待发布') ops = '<a class="lnk" data-pub="'+m.id+'">发布</a><a class="lnk warn" data-off="'+m.id+'">删除</a>';
+    else if (m.status==='灰度中') ops = '<a class="lnk" data-wide="'+m.id+'">扩大灰度</a><a class="lnk" data-full="'+m.id+'">转全量</a><a class="lnk warn" data-off="'+m.id+'">停用</a>';
+    else if (m.status==='全量') ops = '<a class="lnk warn" data-off="'+m.id+'">停用</a>';
+    else ops = '<a class="lnk" data-on="'+m.id+'">启用</a>';
+    return '<tr><td class="nm vnum">' + m.ver + '</td>'
+      + '<td><div class="nm">' + m.model + '</div><div class="sub">' + m.algo + ' · ' + m.part + '</div></td>'
+      + '<td>' + metric + '</td><td>' + stBadge(m.status) + '</td><td>' + gray + '</td>'
+      + '<td><div class="vnum">' + m.pkg + '</div><div class="sub">MD5 ' + m.md5 + '</div></td>'
+      + '<td><div class="sub">' + m.gpu + '</div><div class="sub">' + m.frame + '</div></td>'
+      + '<td>' + m.by + '</td><td class="vnum sub">' + m.upd + '</td><td>' + ops + '</td></tr>';
+  }).join('') || '<tr><td colspan="10" style="text-align:center;color:#9AA4B2;padding:36px 0">没有符合条件的模型版本</td></tr>';
+
+  var p = '<span>共 ' + list.length + ' 条</span><select id="pSize">'
+    + [10,20,50].map(function(n){ return '<option'+(n===PD.size?' selected':'')+'>'+n+' 条/页</option>'; }).join('')
+    + '</select><span class="sp"></span>';
+  for (var i=1;i<=maxP;i++) p += '<button class="p'+(i===PD.page?' on':'')+'" data-pg="'+i+'">'+i+'</button>';
+  $('pPg').innerHTML = p;
+  $('pSize').onchange = function (){ PD.size = parseInt(this.value,10); PD.page=1; renderPublish(); };
+  $('pPg').querySelectorAll('.p').forEach(function (b){
+    b.onclick = function (){ PD.page = +this.getAttribute('data-pg'); renderPublish(); };
+  });
+}
+['pfVer','pfModel','pfStatus','pfBy'].forEach(function (id){
+  $(id).oninput = $(id).onchange = function (){ PD.page=1; renderPublish(); };
+});
+$('pReset').onclick = function (){ ['pfVer','pfBy'].forEach(function(i){ $(i).value=''; });
+  ['pfModel','pfStatus'].forEach(function(i){ $(i).value=''; }); PD.page=1; renderPublish(); toast('已重置筛选'); };
+$('pRefresh').onclick = function (){ renderPublish(); toast('已刷新'); };
+$('pNew').onclick = function (){ go('upload'); };
+
+/* ================= 升级 ================= */
+function targetOf(model){
+  var list = MODELS.filter(function (m){ return m.model===model && (m.status==='全量'||m.status==='灰度中'); });
+  list.sort(function (a,b){ return parseFloat(b.ver)-parseFloat(a.ver); });
+  return list.length ? list[0] : null;
+}
+function nodeState(model, i){ return GV[model][i]; }
+function initStates(model){
+  var t = targetOf(model);
+  HOSP.forEach(function (h,i){
+    var cur = CUR[model] ? CUR[model][i] : '—';
+    var st = GV[model][i];
+    if (st.s==='run'||st.s==='done'||st.s==='fail'||st.s==='rolled') return;
+    if (cur==='—'){ st.s='blocked'; st.msg='该机构未部署此模型'; }
+    else if (!t){ st.s='blocked'; st.msg='无可升级的已发布版本'; }
+    else if (cur===t.ver){ st.s='latest'; st.msg=''; }
+    else if (h.form==='离线'){ st.s='blocked'; st.msg='离线机构，需导出离线包现场导入'; }
+    else if (parseFloat(t.ver)>=9.2 && h.gpu==='T4 16G'){ st.s='blocked'; st.msg='GPU 显存不足：T4 16G < 要求的 A10 24G'; }
+    else { st.s='pend'; st.msg=''; }
+  });
+}
+function renderUpgrade(){
+  var models = AVAIL.filter(function (m){ return MODELS.some(function (x){ return x.model===m; }); });
+  if (models.indexOf(CUR_MODEL)<0) CUR_MODEL = models[0];
+  $('ugModel').innerHTML = models.map(function (m){ return '<option'+(m===CUR_MODEL?' selected':'')+'>'+m+'</option>'; }).join('');
+  var t = targetOf(CUR_MODEL);
+  $('ugTarget').innerHTML = '<option>' + (t ? '目标版本 ' + t.ver : '无可用版本') + '</option>';
+  $('updSub').textContent = t ? ('当前目标：' + CUR_MODEL + ' ' + t.ver + '（' + (t.gt==='全量'?'全量':'灰度 ' + t.gc + ' 家') + '）') : '';
+  initStates(CUR_MODEL);
+
+  var cnt = { total:0, latest:0, pend:0, run:0, fail:0 };
+  HOSP.forEach(function (h){ cnt.total += h.n; });
+  $('gTb').innerHTML = HOSP.map(function (h,i){
+    var st = GV[CUR_MODEL][i], cur = (CUR[CUR_MODEL] ? CUR[CUR_MODEL][i] : '—'), tgt = t ? t.ver : '—';
+    var stTxt = { latest:'已是最新', pend:'待升级', run:'升级中', done:'已升级', fail:'升级失败', rolled:'已回滚', blocked:'不可升级' }[st.s];
+    var cls = { latest:'ok', pend:'wait', run:'run', done:'ok', fail:'fail', rolled:'warn', blocked:'warn' }[st.s];
+    var w = h.n;
+    if (st.s==='latest'||st.s==='done') cnt.latest += w;
+    else if (st.s==='pend') cnt.pend += w;
+    else if (st.s==='run') cnt.run += w;
+    else if (st.s==='fail'||st.s==='blocked') cnt.fail += w;
+
+    var prog = '';
+    if (st.s==='run'||st.s==='done') prog = '<div class="mini"><div class="minitrack'+(st.s==='done'?' d':'')+'"><i style="width:'+Math.round(st.pct)+'%"></i></div><span>'+Math.round(st.pct)+'%</span></div>';
+    else if (st.s==='fail') prog = '<div class="mini"><div class="minitrack f"><i style="width:'+Math.round(st.pct)+'%"></i></div><span>'+Math.round(st.pct)+'%</span></div>';
+    else prog = '<span class="sub">—</span>';
+
+    var ops = '';
+    if (st.s==='pend') ops = '<a class="lnk" data-ug="'+i+'">升级</a>';
+    else if (st.s==='fail') ops = '<a class="lnk" data-retry="'+i+'">重试</a><a class="lnk warn" data-rb="'+i+'">回滚</a>';
+    else if (st.s==='rolled') ops = '<a class="lnk" data-ug="'+i+'">重新升级</a>';
+    else if (st.s==='blocked') ops = '<a class="lnk" data-why="'+i+'">原因</a>';
+    else ops = '<span class="sub">—</span>';
+
+    return '<tr><td class="nm">' + h.h + '</td><td><span class="sub">' + h.form + '</span></td>'
+      + '<td class="vnum">' + h.n + '</td>'
+      + '<td class="verc"><span class="a">' + cur + '</span></td>'
+      + '<td class="verc">' + (st.s==='done' ? '<span class="b">' + tgt + '</span>' : '<span class="a">' + tgt + '</span>') + '</td>'
+      + '<td>' + (st.s==='blocked' && st.msg
+          ? '<span class="bd warn" title="' + esc(st.msg) + '"><i></i>' + stTxt + '</span>'
+          : '<span class="bd ' + cls + '"><i></i>' + stTxt + '</span>')
+      + '</td><td>' + prog + '</td><td>' + ops + '</td></tr>';
+  }).join('');
+  $('sTotal').textContent = cnt.total; $('sDone').textContent = cnt.latest;
+  $('sPend').textContent = cnt.pend; $('sRun').textContent = cnt.run; $('sFail').textContent = cnt.fail;
+  $('gFoot').textContent = '共 ' + cnt.total + ' 个节点　·　已是最新 ' + cnt.latest + '　·　待升级 ' + cnt.pend
+    + '　·　失败 ' + (cnt.fail) + '　·　卡片统计与列表实时一致';
+}
+$('ugModel').onchange = function (){ CUR_MODEL = this.value; renderUpgrade(); };
+$('ugPre').onclick = function (){
+  var t = targetOf(CUR_MODEL);
+  if (!t){ toast('该模型暂无已发布版本'); return; }
+  var ok = 0, bad = [];
+  HOSP.forEach(function (h,i){
+    var st = GV[CUR_MODEL][i];
+    if (st.s==='latest'||st.s==='done') return;
+    if (st.s==='blocked') bad.push(h.h + '：' + st.msg); else ok++;
+  });
+  toast('预检完成：' + ok + ' 个节点可升级' + (bad.length ? '，' + bad.length + ' 个被阻断' : ''));
+};
+$('ugAll').onclick = function (){
+  var n = 0;
+  HOSP.forEach(function (h,i){
+    var st = GV[CUR_MODEL][i];
+    if (st.s==='pend'||st.s==='rolled'||st.s==='fail'){ st.s='run'; st.pct=0; st.msg=''; n++; }
+  });
+  if (!n){ toast('没有可升级的节点'); return; }
+  renderUpgrade();
+  toast('已下发升级：' + n + ' 个节点，模型包将逐个拉取');
+  startTick();
+};
+var TICK = null;
+function startTick(){
+  if (TICK) return;
+  TICK = setInterval(function (){
+    var any = false;
+    HOSP.forEach(function (h,i){
+      var st = GV[CUR_MODEL][i];
+      if (st.s!=='run') return;
+      any = true;
+      st.pct = Math.min(100, st.pct + 6 + Math.random()*10);
+      if (h.h==='湘潭市第一人民医院' && st.pct>=64 && st.s==='run'){ st.s='fail'; st.pct=64;
+        st.msg='安装校验失败：磁盘剩余 3.1 GB，需 ≥ ' + (CUR_MODEL==='胸部AIR'?'3.6':'0.6') + ' GB（E-1020）'; }
+      else if (st.pct>=100){
+        st.pct=100;
+        var t = targetOf(CUR_MODEL);
+        if (t && CUR[CUR_MODEL]) CUR[CUR_MODEL][i] = t.ver;
+        st.s='done';
+      }
+    });
+    if (VIEW==='upgrade') renderUpgrade();
+    var still = HOSP.some(function (h,i){ return GV[CUR_MODEL][i].s==='run'; });
+    if (!still){ clearInterval(TICK); TICK=null; }
+    if (!any){ clearInterval(TICK); TICK=null; }
+  }, 420);
+}
+
+/* ================= 通用确认 ================= */
+var CF=null;
+function confirmBox(title, html, okTxt, fn){
+  $('cfTitle').textContent=title; $('cfBody').innerHTML=html; $('cfOk').textContent=okTxt||'确定';
+  CF=fn; $('mkConfirm').classList.remove('hidden');
+}
+
+/* ================= 事件代理 ================= */
+document.addEventListener('click', function (e){
+  var t = e.target.closest ? e.target.closest('[data-fix],[data-pub],[data-off],[data-on],[data-wide],[data-full],[data-ug],[data-retry],[data-rb],[data-why],[data-cf-close]') : null;
+  if (!t) return;
+  if (t.hasAttribute('data-cf-close')){ $('mkConfirm').classList.add('hidden'); return; }
+  var byId = function (id){ return MODELS.filter(function (m){ return m.id===id; })[0]; };
+
+  if (t.hasAttribute('data-fix')){ go('upload'); toast('请补全评测信息后提交'); return; }
+  if (t.hasAttribute('data-pub')){
+    var m = byId(t.getAttribute('data-pub'));
+    m.status='灰度中'; m.gt='白名单'; m.gc=5; m.upd=nowStr();
+    renderPublish(); toast('已发布：' + m.model + ' ' + m.ver + ' → 灰度 5 家机构');
+    return;
+  }
+  if (t.hasAttribute('data-wide')){
+    var w = byId(t.getAttribute('data-wide'));
+    w.gc = Math.min(200, w.gc + 25); w.gt = w.gc>=200?'全量':'白名单'; w.upd=nowStr();
+    renderPublish(); toast('已扩大灰度至 ' + w.gc + ' 家机构'); return;
+  }
+  if (t.hasAttribute('data-full')){
+    var f = byId(t.getAttribute('data-full'));
+    f.gt='全量'; f.gc=200; f.upd=nowStr(); renderPublish(); toast('已转为全量下发'); return;
+  }
+  if (t.hasAttribute('data-on')){
+    var o = byId(t.getAttribute('data-on'));
+    o.status='全量'; o.gt='全量'; o.gc=200; o.upd=nowStr(); renderPublish(); toast('已启用 ' + o.ver); return;
+  }
+  if (t.hasAttribute('data-off')){
+    var d = byId(t.getAttribute('data-off'));
+    if (d.status==='待发布'){
+      confirmBox('删除草稿版本', '确定删除 <b>' + d.model + ' ' + d.ver + '</b> 的草稿吗？模型包将一并清理。', '确认删除', function (){
+        MODELS = MODELS.filter(function (x){ return x.id!==d.id; });
+        $('mkConfirm').classList.add('hidden'); renderPublish(); toast('已删除草稿');
+      });
+    } else {
+      confirmBox('停用模型版本', '停用后院内节点不再拉取 <b>' + d.model + ' ' + d.ver + '</b>，正在运行的任务不受影响。', '确认停用', function (){
+        d.status='已停用'; d.gt='none'; d.gc=0; d.upd=nowStr();
+        $('mkConfirm').classList.add('hidden'); renderPublish(); toast('已停用 ' + d.ver);
+      });
+    }
+    return;
+  }
+  if (t.hasAttribute('data-ug')){
+    var i1 = +t.getAttribute('data-ug'), s1 = GV[CUR_MODEL][i1];
+    s1.s='run'; s1.pct=0; s1.msg=''; renderUpgrade(); startTick();
+    toast('已下发：' + HOSP[i1].h); return;
+  }
+  if (t.hasAttribute('data-retry')){
+    var i2 = +t.getAttribute('data-retry'), s2 = GV[CUR_MODEL][i2];
+    s2.s='run'; s2.pct=0; s2.msg=''; renderUpgrade(); startTick(); toast('已重试'); return;
+  }
+  if (t.hasAttribute('data-rb')){
+    var i3 = +t.getAttribute('data-rb'), s3 = GV[CUR_MODEL][i3];
+    confirmBox('回滚该节点', '将把 <b>' + HOSP[i3].h + '</b> 的 ' + CUR_MODEL + ' 回滚至升级前版本，升级期间产生的失败任务需重新发起。', '确认回滚', function (){
+      s3.s='rolled'; s3.pct=0; s3.msg=''; $('mkConfirm').classList.add('hidden');
+      renderUpgrade(); toast('已回滚：' + HOSP[i3].h);
+    });
+    return;
+  }
+  if (t.hasAttribute('data-why')){
+    var i4 = +t.getAttribute('data-why'), s4 = GV[CUR_MODEL][i4];
+    confirmBox('不可升级原因', '<b>' + HOSP[i4].h + '</b>（' + HOSP[i4].form + '，' + HOSP[i4].gpu + '）<br>' + esc(s4.msg), '知道了', function (){
+      $('mkConfirm').classList.add('hidden');
+    });
+    return;
+  }
+});
+$('cfOk').onclick = function (){ if (CF) CF(); };
+
+/* ================= 启动 ================= */
+upInit(); fillModels(); renderQ();
+(function (){
+  var names = [];
+  MODELS.forEach(function (m){ if (names.indexOf(m.model)<0) names.push(m.model); });
+  $('pfModel').innerHTML = '<option value="">全部</option>'
+    + names.map(function (n){ return '<option>' + n + '</option>'; }).join('');
+})();
+renderPublish();
+['胸部AIR','颅脑AIR','影像质控','报告质控'].forEach(function (m){ initStates(m); });
+
+</script>
+
+</body>
+</html>
