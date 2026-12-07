@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV251 -->
+<!-- build: calcQueueV252 -->
 </head>
 <body>
 
@@ -278,10 +278,6 @@ td.nw{white-space:nowrap}
 .tx .alg{display:block;color:#333}
 .ta{margin-top:8px;display:flex;gap:8px}
 .ta .btn{height:26px;line-height:24px;font-size:12px;padding:0 10px}
-.stcell{display:inline-flex;align-items:center;gap:8px}
-.stbtn{height:22px;padding:0 8px;font-size:11.5px;line-height:20px;border:1px solid #FFB980;
-  background:#FFF7E6;color:#D46B08;border-radius:3px;cursor:pointer;font-family:inherit;white-space:nowrap}
-.stbtn:hover{border-color:#FA8C16;color:#FA8C16;background:#FFF1E0}
 .updlog{margin-top:8px;padding:8px 10px;background:#FAFAFA;border:1px solid #F0F0F0;border-radius:4px}
 .updlog .uplb{font-weight:600;color:#595959;font-size:12px;margin-right:8px}
 .updlog .tm{font-size:12px;color:#8C8C8C}
@@ -501,14 +497,13 @@ function render(){
     tb.innerHTML = pageRows.map(function (r){
       var on = !!S.sel[r.id];
       var cells = cols.map(function (c){
-        if (c.k === 'state') return '<td class="nw"><span class="stcell">' + dotOf(r.state)
-          + (r.state === '计算成功' ? '' : '<button class="stbtn" data-upd="' + r.id + '">更新状态</button>')
-          + '</span></td>';
+        if (c.k === 'state') return '<td class="nw">' + dotOf(r.state) + '</td>';
         if (c.k === 'calc')  return '<td><div class="c2"><span>' + esc(r.calc1) + '</span><span>' + esc(r.calc2) + '</span></div></td>';
         if (c.k === 'op')    return '<td class="nw">'
           + '<a class="lnk" data-view="' + r.id + '">查看报告</a>'
           + '<a class="lnk" data-img="' + r.id + '">原始影像</a>'
-          + '<a class="lnk" data-life="' + r.id + '">状态</a></td>';
+          + '<a class="lnk" data-life="' + r.id + '">状态</a>'
+          + (r.state === '计算成功' ? '' : '<a class="lnk warn" data-upd="' + r.id + '">更新</a>') + '</td>';
         if (c.k === 'tool' || c.k === 'uid' || c.k === 'item')
           return '<td><span class="ell" title="' + esc(r[c.k]) + '">' + esc(r[c.k]) + '</span></td>';
         return '<td class="nw">' + esc(r[c.k]) + '</td>';
