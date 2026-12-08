@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV255 -->
+<!-- build: calcQueueV256 -->
 </head>
 <body>
 
@@ -1906,6 +1906,14 @@ thead tr.frow th .fr2 i{font-style:normal;color:#B3B9C6;font-size:11px}
 thead tr.frow th .fr2 .fc{width:0;flex:1 1 0;padding:0 2px}
 thead tr.frow th.frop{white-space:nowrap;text-align:right}
 thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:12px;margin-left:4px}
+#cSum{margin:0 0 12px;border:1px solid #E5E7EB;border-radius:6px;overflow:hidden}
+#cSum table{width:100%;border-collapse:collapse}
+#cSum th{background:#F7F9FC;color:#6B7280;font-weight:500;font-size:12.5px;text-align:left;padding:9px 12px;border-bottom:1px solid #EDEFF2}
+#cSum td{padding:10px 12px;border-bottom:1px solid #F3F5F8;font-size:13px;color:#1F2937}
+#cSum tr:last-child td{border-bottom:0}
+#cSum .snum{text-align:right;font-variant-numeric:tabular-nums}
+#cSum .stot td{background:#FAFBFC;font-weight:600}
+.cnote{margin:0 0 10px;padding:8px 12px;background:#F7F9FC;border:1px solid #E8EEF7;border-radius:6px;font-size:12.5px;color:#4B5563}
 </style>
 </head>
 <body>
@@ -1937,7 +1945,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
             <th><input class="fc" id="fOp" placeholder="操作人"></th>
             <th colspan="4"></th>
             <th><select class="fc" id="fState"><option value="">批次状态</option><option>待发起</option><option>进行中</option><option>已完成</option><option>发起失败</option></select></th>
-            <th class="frop"><button class="btn sm" id="btnReset">重置</button><button class="btn pri sm" id="btnQuery">查询</button></th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="tb"></tbody>
@@ -2011,7 +2019,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       </div>
     </div>
 
-    <div class="ctable"><div class="ctw">
+    <div class="ctable" id="cTable"><div class="ctw">
       <table id="cloudTbl">
         <thead><tr>
           <th class="cc"><input type="checkbox" id="ckPage"></th>
@@ -2022,7 +2030,9 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       </table>
     </div></div>
 
-    <div class="cpager">
+    <div class="csum hidden" id="cSum"></div>
+
+    <div class="cpager" id="cPager">
       <span class="cinfo" id="cInfo">共 0 条</span>
       <div class="cpages" id="cPages"></div>
       <select id="cSize" class="csize"><option value="10">10条/页</option><option value="20">20条/页</option><option value="50">50条/页</option></select>
@@ -2033,6 +2043,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       <span class="csel" id="cloudSel">已选 0 条</span>
       <span class="cerr" id="cloudErr"></span>
       <button class="cbtn" data-cx>关闭</button>
+      <button class="cbtn pri hidden" id="btnCloudAll">全部发起</button>
       <button class="cbtn pri" id="btnCloudOk">确认</button>
     </div>
   </div>
@@ -2317,7 +2328,7 @@ window.PB = PB;
     document.getElementById('fOrg').insertAdjacentHTML('beforeend', '<option>' + esc(o) + '</option>');
   });
 
-  document.getElementById('btnQuery').onclick = function (){
+  var applyFilter = function (){
     S.org = document.getElementById('fOrg').value;
     S.state = document.getElementById('fState').value;
     S.op = document.getElementById('fOp').value.trim();
@@ -2325,15 +2336,13 @@ window.PB = PB;
     S.to = document.getElementById('fTo').value;
     S.page = 1; renderBatch();
   };
-  var reset = function (){
-    ['fOrg','fState','fOp','fFrom','fTo'].forEach(function (id){
-      document.getElementById(id).value = '';
-    });
-    S.org = S.state = S.rstate = S.op = S.from = S.to = '';
-    S.page = 1; renderBatch();
+  ['fOrg','fState','fFrom','fTo'].forEach(function (id){
+    document.getElementById(id).onchange = applyFilter;
+  });
+  var ftimer = null;
+  document.getElementById('fOp').oninput = function (){
+    clearTimeout(ftimer); ftimer = setTimeout(applyFilter, 220);
   };
-  document.getElementById('btnReset').onclick = reset;
-  if (document.getElementById('btnResetAll')) document.getElementById('btnResetAll').onclick = reset;
   document.getElementById('btnRefresh').onclick = function (){ renderBatch(); toast('已刷新'); };
 
   document.getElementById('tb').onclick = function (e){
@@ -2461,6 +2470,34 @@ function msRender(){
 
 function clRender(){
   var rows = clFiltered();
+  var single = CL.orgs.length === 1;
+  var tEl = document.getElementById('cTable'), pEl = document.getElementById('cPager');
+  var sEl = document.getElementById('cSum'), okEl = document.getElementById('btnCloudOk');
+  var allEl = document.getElementById('btnCloudAll'), selEl = document.getElementById('cloudSel');
+  if (tEl) tEl.style.display = single ? '' : 'none';
+  if (pEl) pEl.style.display = single ? '' : 'none';
+  if (selEl) selEl.style.display = single ? '' : 'none';
+  if (sEl) sEl.style.display = single ? 'none' : 'block';
+  if (okEl) okEl.style.display = single ? 'inline-block' : 'none';
+  if (allEl) allEl.style.display = single ? 'none' : 'inline-block';
+  if (!single && sEl){
+    var byOrg = {};
+    rows.forEach(function (r){
+      var o = byOrg[r.org] = byOrg[r.org] || { dev:{}, n:0 };
+      o.dev[r.dev] = 1; o.n++;
+    });
+    var names = Object.keys(byOrg).sort();
+    sEl.innerHTML = '<div class="cnote">当前范围包含 ' + names.length + ' 家机构、共 ' + rows.length
+      + ' 条可导入数据；明细在此模式下不展示，可整体发起补发。</div>'
+      + '<table><thead><tr><th>机构名称</th><th style="width:150px">设备</th>'
+      + '<th class="snum" style="width:120px">可导入条数</th></tr></thead><tbody>'
+      + names.map(function (o){
+          return '<tr><td>' + esc(o) + '</td><td>' + Object.keys(byOrg[o].dev).join(' / ') + '</td>'
+            + '<td class="snum">' + byOrg[o].n + '</td></tr>';
+        }).join('')
+      + '<tr class="stot"><td>合计</td><td>' + names.length + ' 家机构</td><td class="snum">' + rows.length + '</td></tr>'
+      + '</tbody></table>';
+  }
   var maxP = Math.max(1, Math.ceil(rows.length / CL.size));
   if (CL.page > maxP) CL.page = maxP;
   var start = (CL.page - 1) * CL.size;
@@ -2520,6 +2557,24 @@ function closeCloud(){
   document.getElementById('mkCloud').classList.add('hidden');
   document.getElementById('msPanel').classList.add('hidden');
 }
+function cloudAll(){
+  var rows = clFiltered();
+  if (!rows.length){ toast('当前范围内没有可导入数据'); return; }
+  var byOrg = {};
+  rows.forEach(function (r){ (byOrg[r.org] = byOrg[r.org] || []).push(r); });
+  var orgN = 0, total = 0;
+  Object.keys(byOrg).forEach(function (o){
+    var list = byOrg[o], dev = list[0] ? list[0].dev : 'CT';
+    addBatch({ org: o, dev: dev, rows: list.map(function (r){
+      return { pat: r.pat, study: r.study, uid: r.uid, time: r.time };
+    }) });
+    orgN++; total += list.length;
+  });
+  CL.sel = {};
+  closeCloud();
+  toast('已按 ' + orgN + ' 家机构发起补发，共 ' + total + ' 条');
+}
+
 function cloudConfirm(){
   var ids = Object.keys(CL.sel).filter(function (k){ return CL.sel[k]; });
   var err = document.getElementById('cloudErr');
@@ -2553,7 +2608,7 @@ function cloudConfirm(){
       if (on && k < 0) CL.orgs.push(o);
       if (!on && k >= 0) CL.orgs.splice(k, 1);
     });
-    msRender();
+    msRender(); clRender();
   };
   document.getElementById('msList').onchange = function (e){
     var o = e.target.getAttribute && e.target.getAttribute('data-morg');
@@ -2561,7 +2616,7 @@ function cloudConfirm(){
     var k = CL.orgs.indexOf(o);
     if (e.target.checked && k < 0) CL.orgs.push(o);
     if (!e.target.checked && k >= 0) CL.orgs.splice(k, 1);
-    msRender();
+    msRender(); clRender();
   };
   document.getElementById('cfQuery').onclick = function (){
     CL.dev = document.getElementById('cfDev').value;
@@ -2612,6 +2667,7 @@ function cloudConfirm(){
     this.value = '';
   };
   document.getElementById('btnCloudOk').onclick = cloudConfirm;
+  document.getElementById('btnCloudAll').onclick = cloudAll;
   [].forEach.call(document.querySelectorAll('[data-cx]'), function (x){ x.onclick = closeCloud; });
   document.getElementById('mkCloud').onclick = function (e){ if (e.target === this) closeCloud(); };
   document.addEventListener('click', function (){
