@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV253 -->
+<!-- build: calcQueueV255 -->
 </head>
 <body>
 
@@ -1896,6 +1896,16 @@ td.cc,th.cc{width:44px;text-align:center}
 .cdf{display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid #EBEEF5;flex:0 0 auto}
 .csel{font-size:12.5px;color:#606266;margin-right:auto}
 .cerr{font-size:12px;color:#F56C6C;margin-right:8px}
+thead tr.frow th{padding:6px 8px;background:#FAFBFC;border-bottom:1px solid #EDEFF2;font-weight:400}
+thead tr.frow th .fc{width:100%;height:26px;font-size:12px;border:1px solid #D9DDE3;border-radius:3px;
+  padding:0 4px;color:#1D2129;font-family:inherit;background:#fff;outline:none;box-sizing:border-box}
+thead tr.frow th .fc:focus{border-color:#2F6BFF;box-shadow:0 0 0 2px rgba(47,107,255,.10)}
+thead tr.frow th input.fc::placeholder{color:#B3B9C6}
+thead tr.frow th .fr2{display:flex;align-items:center;gap:4px}
+thead tr.frow th .fr2 i{font-style:normal;color:#B3B9C6;font-size:11px}
+thead tr.frow th .fr2 .fc{width:0;flex:1 1 0;padding:0 2px}
+thead tr.frow th.frop{white-space:nowrap;text-align:right}
+thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:12px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -1907,29 +1917,29 @@ td.cc,th.cc{width:44px;text-align:center}
     <button class="btn" id="btnRefresh">刷新</button>
   </div>
 
-  <div class="fbar">
-    <div class="fi"><label>机构</label><select id="fOrg"><option value="">全部机构</option></select></div>
-    <div class="fi"><label>批次状态</label>
-      <select id="fState"><option value="">请选择</option><option>待发起</option><option>进行中</option><option>已完成</option></select>
-    </div>
-    <div class="fi"><label>发起状态</label>
-      <select id="fRowState"><option value="">请选择</option><option>未发起</option><option>已发起</option><option>发起失败</option></select>
-    </div>
-    <div class="fi"><label>补发时间</label><input type="datetime-local" step="1" id="fFrom"></div>
-    <div class="fi"><label>&nbsp;</label><input type="datetime-local" step="1" id="fTo"></div>
-    <div class="sp"></div>
-    <button class="btn" id="btnReset">重置</button>
-    <button class="btn pri" id="btnQuery">查询</button>
-  </div>
-
   <div class="card">
     <div class="tw">
       <table id="tbl">
-        <thead><tr>
-          <th>补发时间</th><th>机构</th><th>操作人</th>
-          <th class="num">补发条数</th><th class="num">已发起</th><th class="num">未发起</th><th class="num">发起失败</th>
-          <th>批次状态</th><th>操作</th>
-        </tr></thead>
+        <colgroup>
+          <col style="width:176px"><col style="width:150px"><col style="width:96px">
+          <col style="width:88px"><col style="width:74px"><col style="width:74px"><col style="width:88px">
+          <col style="width:104px"><col style="width:132px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>补发时间</th><th>机构</th><th>操作人</th>
+            <th class="num">补发条数</th><th class="num">已发起</th><th class="num">未发起</th><th class="num">发起失败</th>
+            <th>批次状态</th><th>操作</th>
+          </tr>
+          <tr class="frow">
+            <th><span class="fr2"><input class="fc" type="date" id="fFrom"><i>~</i><input class="fc" type="date" id="fTo"></span></th>
+            <th><select class="fc" id="fOrg"><option value="">全部机构</option></select></th>
+            <th><input class="fc" id="fOp" placeholder="操作人"></th>
+            <th colspan="4"></th>
+            <th><select class="fc" id="fState"><option value="">批次状态</option><option>待发起</option><option>进行中</option><option>已完成</option><option>发起失败</option></select></th>
+            <th class="frop"><button class="btn sm" id="btnReset">重置</button><button class="btn pri sm" id="btnQuery">查询</button></th>
+          </tr>
+        </thead>
         <tbody id="tb"></tbody>
       </table>
     </div>
@@ -2049,12 +2059,12 @@ var DEVS = ['CT','MR','DR'];
 var PATS = ['PAT20260012','PAT20260045','PAT20260078','PAT20260103','PAT20260137','PAT20260166'];
 
 /* ---------- 批次数据 ---------- */
-function mkRows(n, seed, sentN){
+function mkRows(n, seed, sentN, allBad){
   var out = [], base = new Date(2026, 10, 5, 14, 20, 33);
   for (var i = 0; i < n; i++){
     var t = new Date(base.getTime() - i * 61000);
     var sent = i < sentN;
-    var bad = !sent && (i % 23 === 7);
+    var bad = !sent && (allBad ? true : (i % 23 === 7));
     out.push({
       id: 'R' + seed + '_' + i,
       pat: PATS[i % PATS.length],
@@ -2087,7 +2097,9 @@ var PB = (function(){
     { id: 'BF20261104004', time: '2026-11-04 09:15:47', org: '金华广福医院', dev: 'DR', op: '李敏',
       rows: mkRows(80, 4, 80) },
     { id: 'BF20261103005', time: '2026-11-03 15:31:26', org: '遂川第一人民医院', dev: 'CT', op: '钱多多',
-      rows: mkRows(300, 5, 90) }
+      rows: mkRows(300, 5, 90) },
+    { id: 'BF20261102006', time: '2026-11-02 10:22:14', org: '南昌市第一医院', dev: 'CT', op: '李敏',
+      rows: mkRows(40, 6, 0, true) }
   ]
   };
 })();
@@ -2096,11 +2108,13 @@ function bStat(b){
   var sent = b.rows.filter(function (r){ return r.st === '已发起'; }).length;
   var bad = b.rows.filter(function (r){ return r.st === '发起失败'; }).length;
   var wait = b.rows.filter(function (r){ return r.st === '未发起'; }).length;
-  var state = sent === b.rows.length ? '已完成' : (sent === 0 ? '待发起' : '进行中');
+  var tried = sent + bad;
+  var state = sent === b.rows.length ? '已完成'
+            : (tried === 0 ? '待发起' : (sent === 0 ? '发起失败' : '进行中'));
   return { total: b.rows.length, sent: sent, wait: wait, bad: bad, state: state };
 }
 function stateDot(st){
-  var c = st === '已完成' ? '#52C41A' : (st === '进行中' ? '#1890FF' : '#8C8C8C');
+  var c = st === '已完成' ? '#52C41A' : (st === '进行中' ? '#1890FF' : (st === '发起失败' ? '#FF4D4F' : '#8C8C8C'));
   return '<span class="dot"><i style="background:' + c + '"></i>' + st + '</span>';
 }
 function rowDot(st){
@@ -2109,7 +2123,7 @@ function rowDot(st){
 }
 
 /* ---------- 批次列表 ---------- */
-var S = { org:'', state:'', rstate:'', from:'', to:'', page:1, size:10 };
+var S = { org:'', state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
 var D = { bid:'', state:'', study:'', pat:'', page:1, size:10, sel:{} };
 
 function batchList(){
@@ -2121,8 +2135,9 @@ function batchList(){
       var has = b.rows.some(function (r){ return r.st === S.rstate; });
       if (!has) return false;
     }
-    if (S.from && b.time < S.from) return false;
-    if (S.to   && b.time > S.to)   return false;
+    if (S.op && String(b.op).indexOf(S.op) < 0) return false;
+    if (S.from && b.time.slice(0, 10) < S.from) return false;
+    if (S.to   && b.time.slice(0, 10) > S.to)   return false;
     return true;
   });
 }
@@ -2148,7 +2163,9 @@ function renderBatch(){
         + '<td class="num wait">' + st.wait + '</td>'
         + '<td class="num ' + (st.bad ? 'bad' : '') + '">' + st.bad + '</td>'
         + '<td>' + stateDot(st.state) + '</td>'
-        + '<td><a class="lnk" data-detail="' + esc(b.id) + '">查看明细</a></td></tr>';
+        + '<td><a class="lnk" data-detail="' + esc(b.id) + '">查看明细</a>'
+        + (st.state === '已完成' ? '' : '<a class="lnk warn" data-exec="' + esc(b.id) + '">执行</a>')
+        + '</td></tr>';
     }).join('');
   }
 
@@ -2263,6 +2280,18 @@ function sendRows(ids){
   return n;
 }
 
+/* ---------- 执行（把该批次未发起的记录一次发起） ---------- */
+function execBatch(id){
+  var b = PB.batches.filter(function (x){ return x.id === id; })[0];
+  if (!b) return;
+  var pending = b.rows.filter(function (r){ return r.st !== '已发起'; });
+  if (!pending.length){ toast('该批次已全部发起，无需执行'); return; }
+  var now = fstamp(new Date());
+  pending.forEach(function (r){ r.st = '已发起'; r.stime = now; });
+  renderBatch();
+  toast('批次 ' + id + ' 已执行：本次发起 ' + pending.length + ' 条');
+}
+
 /* ---------- 对外：接收云导入生成的新批次 ---------- */
 function addBatch(o, fid){
   PB.seq++;
@@ -2291,16 +2320,16 @@ window.PB = PB;
   document.getElementById('btnQuery').onclick = function (){
     S.org = document.getElementById('fOrg').value;
     S.state = document.getElementById('fState').value;
-    S.rstate = document.getElementById('fRowState').value;
-    S.from = document.getElementById('fFrom').value.replace('T', ' ');
-    S.to = document.getElementById('fTo').value.replace('T', ' ');
+    S.op = document.getElementById('fOp').value.trim();
+    S.from = document.getElementById('fFrom').value;
+    S.to = document.getElementById('fTo').value;
     S.page = 1; renderBatch();
   };
   var reset = function (){
-    ['fOrg','fState','fRowState','fFrom','fTo'].forEach(function (id){
+    ['fOrg','fState','fOp','fFrom','fTo'].forEach(function (id){
       document.getElementById(id).value = '';
     });
-    S.org = S.state = S.rstate = S.from = S.to = '';
+    S.org = S.state = S.rstate = S.op = S.from = S.to = '';
     S.page = 1; renderBatch();
   };
   document.getElementById('btnReset').onclick = reset;
@@ -2308,6 +2337,8 @@ window.PB = PB;
   document.getElementById('btnRefresh').onclick = function (){ renderBatch(); toast('已刷新'); };
 
   document.getElementById('tb').onclick = function (e){
+    var ex = e.target.getAttribute && e.target.getAttribute('data-exec');
+    if (ex){ execBatch(ex); return; }
     var id = e.target.getAttribute && e.target.getAttribute('data-detail');
     if (id) openDetail(id);
   };
