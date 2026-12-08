@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV259 -->
+<!-- build: calcQueueV261 -->
 </head>
 <body>
 
@@ -1912,6 +1912,9 @@ thead tr.frow th .morgBox{display:flex;align-items:center;justify-content:space-
   border:1px solid #D9DDE3;border-radius:3px;padding:0 6px;background:#fff;font-size:12px;color:#1D2129;cursor:pointer}
 thead tr.frow th .morgBox i{font-style:normal;color:#B3B9C6;font-size:10px}
 thead tr.frow th .morgBox span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 关键：本模板没有全局 .hidden 规则，必须为面板显式声明隐藏态 */
+thead tr.frow th .morgPanel.hidden{display:none!important}
+.dbar .dorg .msPanel.hidden{display:none!important}
 thead tr.frow th .morgPanel{position:absolute;z-index:40;top:30px;left:0;right:0;min-width:190px;background:#fff;
   border:1px solid #E5E7EB;border-radius:4px;box-shadow:0 6px 18px rgba(15,35,70,.12);padding:6px}
 thead tr.frow th .morgAll{display:flex;align-items:center;gap:6px;font-size:12px;color:#606266;padding:4px 4px 6px;
@@ -2488,14 +2491,18 @@ window.PB = PB;
     orgRender(); applyFilter();
     document.getElementById('fOrgPanel').classList.add('hidden');
   };
+  function hidePanels(){
+    ['fOrgPanel','dOrgPanel','msPanel'].forEach(function (id){
+      var p = document.getElementById(id);
+      if (p) p.classList.add('hidden');
+    });
+  }
   document.addEventListener('keydown', function (e){
-    if (e.key === 'Escape'){
-      ['fOrgPanel','dOrgPanel','msPanel'].forEach(function (id){
-        var p = document.getElementById(id);
-        if (p) p.classList.add('hidden');
-      });
-    }
+    if (e.key === 'Escape') hidePanels();
   });
+  /* 点到 iframe 外面（左侧菜单 / 顶栏）时也能收起 */
+  window.addEventListener('blur', hidePanels);
+  window.closePopups = hidePanels;
   document.getElementById('btnRefresh').onclick = function (){ renderBatch(); toast('已刷新'); };
 
   document.getElementById('tb').onclick = function (e){
