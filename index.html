@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV258 -->
+<!-- build: calcQueueV259 -->
 </head>
 <body>
 
@@ -2467,7 +2467,9 @@ window.PB = PB;
     e.stopPropagation();
     document.getElementById('fOrgPanel').classList.toggle('hidden');
   };
-  document.getElementById('fOrgPanel').onclick = function (e){ e.stopPropagation(); };
+  document.getElementById('fOrgPanel').onclick = function (){
+    document.getElementById('fOrgPanel').classList.add('hidden');
+  };
   document.addEventListener('click', function (){
     document.getElementById('fOrgPanel').classList.add('hidden');
   });
@@ -2488,8 +2490,10 @@ window.PB = PB;
   };
   document.addEventListener('keydown', function (e){
     if (e.key === 'Escape'){
-      var p1 = document.getElementById('fOrgPanel');
-      if (p1) p1.classList.add('hidden');
+      ['fOrgPanel','dOrgPanel','msPanel'].forEach(function (id){
+        var p = document.getElementById(id);
+        if (p) p.classList.add('hidden');
+      });
     }
   });
   document.getElementById('btnRefresh').onclick = function (){ renderBatch(); toast('已刷新'); };
@@ -2542,7 +2546,9 @@ window.PB = PB;
     e.stopPropagation();
     document.getElementById('dOrgPanel').classList.toggle('hidden');
   };
-  document.getElementById('dOrgPanel').onclick = function (e){ e.stopPropagation(); };
+  document.getElementById('dOrgPanel').onclick = function (){
+    document.getElementById('dOrgPanel').classList.add('hidden');
+  };
   document.addEventListener('click', function (){
     document.getElementById('dOrgPanel').classList.add('hidden');
   });
@@ -2781,7 +2787,7 @@ function cloudConfirm(){
     e.stopPropagation();
     document.getElementById('msPanel').classList.toggle('hidden');
   };
-  document.getElementById('msPanel').onclick = function (e){ e.stopPropagation(); };
+  document.getElementById('msPanel').onclick = function (){ document.getElementById('msPanel').classList.add('hidden'); };
   document.getElementById('msQ').oninput = function (){ CL.q = this.value.trim(); msRender(); };
   document.getElementById('msAll').onchange = function (){
     var all = uniq(CROWS.map(function (r){ return r.org; })).filter(function (o){ return !CL.q || o.indexOf(CL.q) >= 0; });
