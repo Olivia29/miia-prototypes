@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV256 -->
+<!-- build: calcQueueV257 -->
 </head>
 <body>
 
@@ -1904,6 +1904,18 @@ thead tr.frow th input.fc::placeholder{color:#B3B9C6}
 thead tr.frow th .fr2{display:flex;align-items:center;gap:4px}
 thead tr.frow th .fr2 i{font-style:normal;color:#B3B9C6;font-size:11px}
 thead tr.frow th .fr2 .fc{width:0;flex:1 1 0;padding:0 2px}
+thead tr.frow th .morg{position:relative}
+thead tr.frow th .morgBox{display:flex;align-items:center;justify-content:space-between;gap:4px;height:26px;
+  border:1px solid #D9DDE3;border-radius:3px;padding:0 6px;background:#fff;font-size:12px;color:#1D2129;cursor:pointer}
+thead tr.frow th .morgBox i{font-style:normal;color:#B3B9C6;font-size:10px}
+thead tr.frow th .morgBox span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+thead tr.frow th .morgPanel{position:absolute;z-index:40;top:30px;left:0;right:0;min-width:190px;background:#fff;
+  border:1px solid #E5E7EB;border-radius:4px;box-shadow:0 6px 18px rgba(15,35,70,.12);padding:6px}
+thead tr.frow th .morgAll{display:flex;align-items:center;gap:6px;font-size:12px;color:#606266;padding:4px 4px 6px;
+  border-bottom:1px solid #F2F5F9;margin-bottom:4px;cursor:pointer}
+thead tr.frow th .morgList{max-height:180px;overflow:auto}
+thead tr.frow th .morgList label{display:flex;align-items:center;gap:6px;font-size:12px;color:#1D2129;padding:4px;cursor:pointer}
+thead tr.frow th .morgList label:hover{background:#F5F8FF}
 thead tr.frow th.frop{white-space:nowrap;text-align:right}
 thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:12px;margin-left:4px}
 #cSum{margin:0 0 12px;border:1px solid #E5E7EB;border-radius:6px;overflow:hidden}
@@ -1941,7 +1953,13 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
           </tr>
           <tr class="frow">
             <th><span class="fr2"><input class="fc" type="date" id="fFrom"><i>~</i><input class="fc" type="date" id="fTo"></span></th>
-            <th><select class="fc" id="fOrg"><option value="">全部机构</option></select></th>
+            <th><div class="morg" id="fOrgWrap">
+              <div class="morgBox" id="fOrgBox"><span id="fOrgTxt">全部机构</span><i>▾</i></div>
+              <div class="morgPanel hidden" id="fOrgPanel">
+                <label class="morgAll"><input type="checkbox" id="fOrgAll"><span>全选</span></label>
+                <div class="morgList" id="fOrgList"></div>
+              </div>
+            </div></th>
             <th><input class="fc" id="fOp" placeholder="操作人"></th>
             <th colspan="4"></th>
             <th><select class="fc" id="fState"><option value="">批次状态</option><option>待发起</option><option>进行中</option><option>已完成</option><option>发起失败</option></select></th>
@@ -2134,13 +2152,17 @@ function rowDot(st){
 }
 
 /* ---------- 批次列表 ---------- */
-var S = { org:'', state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
+var S = { orgs:[], state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
+function bOrgs(b){ return (b.orgs && b.orgs.length) ? b.orgs : [b.org]; }
 var D = { bid:'', state:'', study:'', pat:'', page:1, size:10, sel:{} };
 
 function batchList(){
   return PB.batches.filter(function (b){
     var st = bStat(b);
-    if (S.org && b.org !== S.org) return false;
+    if (S.orgs.length){
+      var hit = bOrgs(b).some(function (o){ return S.orgs.indexOf(o) >= 0; });
+      if (!hit) return false;
+    }
     if (S.state && st.state !== S.state) return false;
     if (S.rstate){
       var has = b.rows.some(function (r){ return r.st === S.rstate; });
@@ -2167,7 +2189,7 @@ function renderBatch(){
       var st = bStat(b);
       return '<tr>'
         + '<td>' + esc(b.time) + '</td>'
-        + '<td>' + esc(b.org) + '</td>'
+        + '<td>' + esc(bOrgs(b).length > 1 ? (bOrgs(b)[0] + ' 等 ' + bOrgs(b).length + ' 家') : b.org) + '</td>'
         + '<td>' + esc(b.op) + '</td>'
         + '<td class="num">' + st.total + '</td>'
         + '<td class="num ok">' + st.sent + '</td>'
@@ -2314,7 +2336,7 @@ function addBatch(o, fid){
              time: r.time || fstamp(d), st: '未发起', stime: '' };
   });
   PB.batches.unshift({
-    id: id, time: fstamp(d), org: o.org || '—', dev: o.dev || 'CT', op: '钱多多', rows: rows
+    id: id, time: fstamp(d), org: o.org || '—', orgs: o.orgs || [], dev: o.dev || 'CT', op: '钱多多', rows: rows
   });
   renderBatch();
   return id;
@@ -2324,24 +2346,58 @@ window.PB = PB;
 
 /* ---------- 绑定 ---------- */
 (function init(){
-  uniq(PB.batches.map(function (b){ return b.org; })).forEach(function (o){
-    document.getElementById('fOrg').insertAdjacentHTML('beforeend', '<option>' + esc(o) + '</option>');
-  });
+  function orgRender(){
+    var all = uniq([].concat.apply([], PB.batches.map(bOrgs)));
+    document.getElementById('fOrgList').innerHTML = all.map(function (o){
+      return '<label><input type="checkbox" data-org="' + esc(o) + '"><span>' + esc(o) + '</span></label>';
+    }).join('');
+    var cks = [].slice.call(document.querySelectorAll('#fOrgList input'));
+    cks.forEach(function (c){ c.checked = S.orgs.indexOf(c.getAttribute('data-org')) >= 0; });
+    var allCk = document.getElementById('fOrgAll');
+    allCk.checked = all.length > 0 && all.every(function (o){ return S.orgs.indexOf(o) >= 0; });
+    allCk.indeterminate = !allCk.checked && S.orgs.length > 0;
+    document.getElementById('fOrgTxt').textContent =
+      (S.orgs.length === 0 || (all.length && S.orgs.length === all.length)) ? '全部机构'
+      : (S.orgs.length === 1 ? S.orgs[0] : S.orgs.length + ' 家机构');
+    document.getElementById('fOrgBox').title = S.orgs.join('、');
+  }
+  orgRender();
 
   var applyFilter = function (){
-    S.org = document.getElementById('fOrg').value;
     S.state = document.getElementById('fState').value;
     S.op = document.getElementById('fOp').value.trim();
     S.from = document.getElementById('fFrom').value;
     S.to = document.getElementById('fTo').value;
     S.page = 1; renderBatch();
   };
-  ['fOrg','fState','fFrom','fTo'].forEach(function (id){
+  ['fState','fFrom','fTo'].forEach(function (id){
     document.getElementById(id).onchange = applyFilter;
   });
   var ftimer = null;
   document.getElementById('fOp').oninput = function (){
     clearTimeout(ftimer); ftimer = setTimeout(applyFilter, 220);
+  };
+
+  document.getElementById('fOrgBox').onclick = function (e){
+    e.stopPropagation();
+    document.getElementById('fOrgPanel').classList.toggle('hidden');
+  };
+  document.getElementById('fOrgPanel').onclick = function (e){ e.stopPropagation(); };
+  document.addEventListener('click', function (){
+    document.getElementById('fOrgPanel').classList.add('hidden');
+  });
+  document.getElementById('fOrgAll').onchange = function (){
+    var all = uniq([].concat.apply([], PB.batches.map(bOrgs)));
+    S.orgs = this.checked ? all.slice() : [];
+    orgRender(); applyFilter();
+  };
+  document.getElementById('fOrgList').onchange = function (e){
+    var o = e.target.getAttribute && e.target.getAttribute('data-org');
+    if (!o) return;
+    var k = S.orgs.indexOf(o);
+    if (e.target.checked && k < 0) S.orgs.push(o);
+    if (!e.target.checked && k >= 0) S.orgs.splice(k, 1);
+    orgRender(); applyFilter();
   };
   document.getElementById('btnRefresh').onclick = function (){ renderBatch(); toast('已刷新'); };
 
@@ -2479,7 +2535,10 @@ function clRender(){
   if (selEl) selEl.style.display = single ? '' : 'none';
   if (sEl) sEl.style.display = single ? 'none' : 'block';
   if (okEl) okEl.style.display = single ? 'inline-block' : 'none';
-  if (allEl) allEl.style.display = single ? 'none' : 'inline-block';
+  if (allEl){
+    allEl.style.display = 'inline-block';
+    allEl.className = single ? 'cbtn' : 'cbtn pri';
+  }
   if (!single && sEl){
     var byOrg = {};
     rows.forEach(function (r){
@@ -2489,13 +2548,12 @@ function clRender(){
     var names = Object.keys(byOrg).sort();
     sEl.innerHTML = '<div class="cnote">当前范围包含 ' + names.length + ' 家机构、共 ' + rows.length
       + ' 条可导入数据；明细在此模式下不展示，可整体发起补发。</div>'
-      + '<table><thead><tr><th>机构名称</th><th style="width:150px">设备</th>'
-      + '<th class="snum" style="width:120px">可导入条数</th></tr></thead><tbody>'
+      + '<table><thead><tr><th>机构名称</th>'
+      + '<th class="snum" style="width:140px">可导入条数</th></tr></thead><tbody>'
       + names.map(function (o){
-          return '<tr><td>' + esc(o) + '</td><td>' + Object.keys(byOrg[o].dev).join(' / ') + '</td>'
-            + '<td class="snum">' + byOrg[o].n + '</td></tr>';
+          return '<tr><td>' + esc(o) + '</td><td class="snum">' + byOrg[o].n + '</td></tr>';
         }).join('')
-      + '<tr class="stot"><td>合计</td><td>' + names.length + ' 家机构</td><td class="snum">' + rows.length + '</td></tr>'
+      + '<tr class="stot"><td>合计 ' + names.length + ' 家机构</td><td class="snum">' + rows.length + '</td></tr>'
       + '</tbody></table>';
   }
   var maxP = Math.max(1, Math.ceil(rows.length / CL.size));
@@ -2560,19 +2618,19 @@ function closeCloud(){
 function cloudAll(){
   var rows = clFiltered();
   if (!rows.length){ toast('当前范围内没有可导入数据'); return; }
-  var byOrg = {};
-  rows.forEach(function (r){ (byOrg[r.org] = byOrg[r.org] || []).push(r); });
-  var orgN = 0, total = 0;
-  Object.keys(byOrg).forEach(function (o){
-    var list = byOrg[o], dev = list[0] ? list[0].dev : 'CT';
-    addBatch({ org: o, dev: dev, rows: list.map(function (r){
-      return { pat: r.pat, study: r.study, uid: r.uid, time: r.time };
-    }) });
-    orgN++; total += list.length;
+  var names = uniq(rows.map(function (r){ return r.org; })).sort();
+  var devs = uniq(rows.map(function (r){ return r.dev; }));
+  var label = names.length > 1 ? (names[0] + ' 等 ' + names.length + ' 家') : names[0];
+  addBatch({
+    org: label,
+    orgs: names,
+    dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'),
+    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, time: r.time }; })
   });
+  var bid = PB.batches[0].id;
   CL.sel = {};
   closeCloud();
-  toast('已按 ' + orgN + ' 家机构发起补发，共 ' + total + ' 条');
+  toast('已发起补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + bid);
 }
 
 function cloudConfirm(){
