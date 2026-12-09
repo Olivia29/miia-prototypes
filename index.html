@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV268 -->
+<!-- build: calcQueueV269 -->
 </head>
 <body>
 
@@ -1832,6 +1832,10 @@ td.cc,th.cc{width:44px;text-align:center}
 #dtbl .ckc{width:40px;text-align:center}
 #dtbl .ckc input,.dsel input{margin:0}
 .dsel{font-size:12.5px;color:#595959}
+.pbar{display:inline-block;width:120px;height:6px;background:#EDF0F5;border-radius:3px;overflow:hidden;
+  vertical-align:middle;margin-right:8px}
+.pbar i{display:block;height:100%;border-radius:3px}
+.ptxt{font-size:12px;color:#4B5563;font-variant-numeric:tabular-nums;vertical-align:middle}
 .df .sp{flex:1}
 .dbar .dsel{margin-left:auto}
 .pg select.pgsz{height:26px;border:1px solid #D9DDE3;border-radius:3px;padding:0 4px;font-size:12px;color:#1D2129;background:#fff;outline:none;font-family:inherit}
@@ -2000,7 +2004,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
         <thead>
           <tr>
             <th>补发时间</th><th>机构</th><th>操作人</th>
-            <th class="num">补发条数</th><th class="num">已发起</th><th class="num">未发起</th><th class="num">发起失败</th>
+            <th class="num">补发条数</th><th class="num">已执行</th><th class="num">未执行</th><th class="num">执行失败</th>
             <th>批次状态</th><th>操作</th>
           </tr>
           <tr class="frow">
@@ -2014,7 +2018,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
             </div></th>
             <th><input class="fc" id="fOp" placeholder="操作人"></th>
             <th colspan="4"></th>
-            <th><select class="fc" id="fState"><option value="">批次状态</option><option>待发起</option><option>进行中</option><option>部分完成</option><option>已完成</option><option>发起失败</option></select></th>
+            <th><select class="fc" id="fState"><option value="">批次状态</option><option>待执行</option><option>进行中</option><option>部分完成</option><option>已完成</option><option>执行失败</option></select></th>
             <th></th>
           </tr>
         </thead>
@@ -2035,9 +2039,9 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
           <tr>
             <th class="ckc"><input type="checkbox" id="dAll"></th>
             <th>机构</th>
-            <th class="num" style="width:110px">发起条数</th>
-            <th style="width:130px">发起状态</th>
-            <th style="width:220px">发起时间</th>
+            <th class="num" style="width:110px">记录数</th>
+            <th style="width:240px">执行进度</th>
+            <th style="width:200px">执行时间</th>
             <th style="width:110px">操作</th>
           </tr>
           <tr class="frow">
@@ -2052,7 +2056,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
               </div>
             </th>
             <th></th>
-            <th><select class="fc" id="dState"><option value="">全部发起状态</option><option>未发起</option><option>已发起</option><option>发起失败</option></select></th>
+            <th></th>
             <th><div class="fr2"><input class="fc" type="date" id="dFrom"><i>~</i><input class="fc" type="date" id="dTo"></div></th>
             <th></th>
           </tr>
@@ -2074,7 +2078,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
           <tr>
             <th style="width:150px">患者号</th><th style="width:160px">检查号</th>
             <th style="width:200px">检查时间</th><th style="width:200px">上传时间</th>
-            <th>UID</th><th style="width:160px">发起状态</th><th style="width:200px">发起时间</th>
+            <th>UID</th><th style="width:160px">执行状态</th><th style="width:200px">执行时间</th>
           </tr>
           <tr class="frow">
             <th><input class="fc" id="rPat" placeholder="患者号"></th>
@@ -2082,7 +2086,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
             <th><div class="fr2"><input class="fc" type="date" id="rCFrom"><i>~</i><input class="fc" type="date" id="rCTo"></div></th>
             <th><div class="fr2"><input class="fc" type="date" id="rUFrom"><i>~</i><input class="fc" type="date" id="rUTo"></div></th>
             <th></th>
-            <th><select class="fc" id="rState"><option value="">全部发起状态</option><option>未发起</option><option>已发起</option><option>发起失败</option></select></th>
+            <th><select class="fc" id="rState"><option value="">全部执行状态</option><option>未执行</option><option>已执行</option><option>执行失败</option></select></th>
             <th><div class="fr2"><input class="fc" type="date" id="rSFrom"><i>~</i><input class="fc" type="date" id="rSTo"></div></th>
           </tr>
         </thead>
@@ -2118,7 +2122,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       <span class="sel" id="bkSel">已选 0 家机构 · 合计 0 条</span>
       <span class="sp"></span>
       <button class="btn" data-bx>取消</button>
-      <button class="btn pri" id="bkOk">发起补发</button>
+      <button class="btn pri" id="bkOk">执行补发</button>
     </div>
   </div>
 </div>
@@ -2184,7 +2188,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       <span class="csel" id="cloudSel">已选 0 条</span>
       <span class="cerr" id="cloudErr"></span>
       <button class="cbtn" data-cx>关闭</button>
-      <button class="cbtn pri hidden" id="btnCloudAll">全部发起</button>
+      <button class="cbtn pri hidden" id="btnCloudAll">全部执行</button>
       <button class="cbtn pri" id="btnCloudOk">确认</button>
     </div>
   </div>
@@ -2224,7 +2228,7 @@ function mkRows(n, seed, sentN, allBad){
       uid: '1.2.840.40823.1.1.1.' + (100000 + seed * 31 + i * 3),
       time: fstamp(t),
       utime: fstamp(new Date(t.getTime() + (18 + i % 40) * 60000)),
-      st: sent ? '已发起' : (bad ? '发起失败' : '未发起'),
+      st: sent ? '已执行' : (bad ? '执行失败' : '未执行'),
       stime: sent ? fstamp(new Date(t.getTime() + 45000)) : ''
     });
   }
@@ -2260,13 +2264,13 @@ var PB = (function(){
 })();
 
 function bStat(b){
-  var sent = b.rows.filter(function (r){ return r.st === '已发起'; }).length;
-  var bad = b.rows.filter(function (r){ return r.st === '发起失败'; }).length;
-  var wait = b.rows.filter(function (r){ return r.st === '未发起'; }).length;
+  var sent = b.rows.filter(function (r){ return r.st === '已执行'; }).length;
+  var bad = b.rows.filter(function (r){ return r.st === '执行失败'; }).length;
+  var wait = b.rows.filter(function (r){ return r.st === '未执行'; }).length;
   var tried = sent + bad;
   var state = sent === b.rows.length ? '已完成'
-            : (tried === 0 ? '待发起'
-            : (sent === 0 ? '发起失败'
+            : (tried === 0 ? '待执行'
+            : (sent === 0 ? '执行失败'
             : ((wait === 0 && bad > 0) ? '部分完成' : '进行中')));
   return { total: b.rows.length, sent: sent, wait: wait, bad: bad, state: state };
 }
@@ -2274,18 +2278,18 @@ function stateDot(st){
   var c = st === '已完成' ? '#52C41A'
         : (st === '进行中' ? '#1890FF'
         : (st === '部分完成' ? '#FA8C16'
-        : (st === '发起失败' ? '#FF4D4F' : '#8C8C8C')));
+        : (st === '执行失败' ? '#FF4D4F' : '#8C8C8C')));
   return '<span class="dot"><i style="background:' + c + '"></i>' + st + '</span>';
 }
 function rowDot(st){
-  var c = st === '已发起' ? '#52C41A' : (st === '发起失败' ? '#FF4D4F' : '#8C8C8C');
+  var c = st === '已执行' ? '#52C41A' : (st === '执行失败' ? '#FF4D4F' : '#8C8C8C');
   return '<span class="dot"><i style="background:' + c + '"></i>' + st + '</span>';
 }
 
 /* ---------- 批次列表 ---------- */
 var S = { orgs:[], state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
 function bOrgs(b){ return (b.orgs && b.orgs.length) ? b.orgs : [b.org]; }
-var D = { bid:'', orgs:[], state:'', from:'', to:'', page:1, size:10, sel:{} };
+var D = { bid:'', orgs:[], from:'', to:'', page:1, size:10, sel:{} };
 var REC = { org:'', st:'', page:1, size:10, pat:'', study:'', cfrom:'', cto:'', ufrom:'', uto:'', sfrom:'', sto:'' };
 
 function batchList(){
@@ -2349,7 +2353,6 @@ function detailRows(){
   return b.rows.filter(function (r){
     var og = rowOrg(b, r);
     if (D.orgs.length && D.orgs.indexOf(og) < 0) return false;
-    if (D.state && r.st !== D.state) return false;
     var day = r.stime ? r.stime.slice(0, 10) : '';
     if (D.from && (!day || day < D.from)) return false;
     if (D.to && (!day || day > D.to)) return false;
@@ -2357,30 +2360,31 @@ function detailRows(){
   });
 }
 
-function gkey(g){ return g.org + '||' + g.st; }
+function gkey(g){ return g.org; }
 function selKeys(){
   return Object.keys(D.sel).filter(function (k){ return D.sel[k]; });
 }
-/* 选中机构（按 机构||状态 组）下待发起的记录 id */
+/* 选中机构下所有待执行的记录 id */
 function selPendingIds(){
   var b = curBatch(), ids = [];
   if (!b) return ids;
-  selKeys().forEach(function (k){
-    var p = k.split('||'), og = p[0], st = p[1];
-    b.rows.forEach(function (r){
-      if (rowOrg(b, r) === og && r.st === st && r.st !== '已发起') ids.push(r.id);
-    });
+  var sel = selKeys();
+  b.rows.forEach(function (r){
+    if (sel.indexOf(rowOrg(b, r)) < 0) return;
+    if (r.st !== '\u5df2\u6267\u884c') ids.push(r.id);
   });
   return ids;
 }
 
+/* 按机构聚合：条数 / 已执行 / 最近执行时间 */
 function detailGroups(){
   var b = curBatch(), map = {}, order = [];
   detailRows().forEach(function (r){
-    var og = rowOrg(b, r), k = og + '|' + r.st;
-    if (!map[k]){ map[k] = { org: og, st: r.st, n: 0, last: '' }; order.push(k); }
-    map[k].n++;
-    if (r.stime && r.stime > map[k].last) map[k].last = r.stime;
+    var og = rowOrg(b, r);
+    if (!map[og]){ map[og] = { org: og, n: 0, sent: 0, last: '' }; order.push(og); }
+    map[og].n++;
+    if (r.st === '\u5df2\u6267\u884c') map[og].sent++;
+    if (r.stime && r.stime > map[og].last) map[og].last = r.stime;
   });
   return order.map(function (k){ return map[k]; });
 }
@@ -2446,9 +2450,9 @@ function renderDetail(){
   document.getElementById('dBid').textContent = b.org + ' \u00b7 ' + b.time;
   document.getElementById('dSum').innerHTML =
       '\u5171 <b>' + st.total + '</b> \u6761'
-    + '<span class="ok">\u5df2\u53d1\u8d77 <b>' + st.sent + '</b></span>'
-    + '<span class="wait">\u672a\u53d1\u8d77 <b>' + st.wait + '</b></span>'
-    + '<span class="' + (st.bad ? 'bad' : '') + '">\u53d1\u8d77\u5931\u8d25 <b>' + st.bad + '</b></span>'
+    + '<span class="ok">已执行 <b>' + st.sent + '</b></span>'
+    + '<span class="wait">未执行 <b>' + st.wait + '</b></span>'
+    + '<span class="' + (st.bad ? 'bad' : '') + '">执行失败 <b>' + st.bad + '</b></span>'
     + '<span style="margin-left:auto">' + stateDot(st.state) + '</span>';
 
   dOrgRender();
@@ -2459,14 +2463,17 @@ function renderDetail(){
   var show = groups.slice((D.page - 1) * D.size, D.page * D.size);
   var tb = document.getElementById('dtb');
   if (!show.length){
-    tb.innerHTML = '<tr><td colspan="5"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
+    tb.innerHTML = '<tr><td colspan="6"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
   } else {
     tb.innerHTML = show.map(function (g){
       var k = gkey(g);
+      var pct = g.n ? Math.round(g.sent / g.n * 100) : 0;
+      var col = pct >= 100 ? '#52C41A' : (pct > 0 ? '#1890FF' : '#D9DDE3');
       return '<tr><td class="ckc"><input type="checkbox" data-gck="' + esc(k) + '"' + (D.sel[k] ? ' checked' : '') + '></td>'
         + '<td>' + esc(g.org) + '</td>'
         + '<td class="num">' + g.n + '</td>'
-        + '<td>' + rowDot(g.st) + '</td>'
+        + '<td><span class="pbar"><i style="width:' + pct + '%;background:' + col + '"></i></span>'
+        + '<span class="ptxt">' + g.sent + ' / ' + g.n + '</span></td>'
         + '<td>' + (g.last || '\u2014') + '</td>'
         + '<td><a class="lnk" data-grp="' + esc(k) + '">\u67e5\u770b\u660e\u7ec6</a></td></tr>';
     }).join('');
@@ -2482,11 +2489,11 @@ function renderDetail(){
   groups.forEach(function (g){
     if (!D.sel[gkey(g)]) return;
     orgSet[g.org] = 1;
-    if (g.st !== '\u5df2\u53d1\u8d77') pend += g.n;
+    pend += (g.n - g.sent);
   });
   var orgN = Object.keys(orgSet).length;
   document.getElementById('dSelTxt').textContent = keys.length
-    ? ('已选 ' + orgN + ' 家机构 · 待发起 ' + pend + ' 条')
+    ? ('已选 ' + orgN + ' 家机构 · 待执行 ' + pend + ' 条')
     : '未选择机构';
   document.getElementById('dSend').disabled = keys.length === 0 || pend === 0;
 }
@@ -2542,8 +2549,7 @@ function openRec(org, st){
 function closeRec(){ document.getElementById('mkRec').classList.add('hidden'); }
 
 function openDetail(id){
-  D = { bid: id, orgs:[], state:'', from:'', to:'', page:1, size:10, sel:{} };
-  document.getElementById('dState').value = '';
+  D = { bid: id, orgs:[], from:'', to:'', page:1, size:10, sel:{} };
   document.getElementById('dFrom').value = '';
   document.getElementById('dTo').value = '';
   document.getElementById('dOrgPanel').classList.add('hidden');
@@ -2560,22 +2566,22 @@ function sendRows(ids){
   var b = curBatch(), n = 0, ts = fstamp(new Date());
   ids.forEach(function (id){
     var r = b.rows.filter(function (x){ return x.id === id; })[0];
-    if (!r || r.st === '已发起') return;
-    r.st = '已发起'; r.stime = ts; n++;
+    if (!r || r.st === '已执行') return;
+    r.st = '已执行'; r.stime = ts; n++;
   });
   return n;
 }
 
-/* ---------- 执行（把该批次未发起的记录一次发起） ---------- */
+/* ---------- 执行（把该批次未执行的记录一次执行） ---------- */
 function execBatch(id){
   var b = PB.batches.filter(function (x){ return x.id === id; })[0];
   if (!b) return;
-  var pending = b.rows.filter(function (r){ return r.st !== '已发起'; });
-  if (!pending.length){ toast('该批次已全部发起，无需执行'); return; }
+  var pending = b.rows.filter(function (r){ return r.st !== '已执行'; });
+  if (!pending.length){ toast('该批次已全部执行，无需执行'); return; }
   var now = fstamp(new Date());
-  pending.forEach(function (r){ r.st = '已发起'; r.stime = now; });
+  pending.forEach(function (r){ r.st = '已执行'; r.stime = now; });
   renderBatch();
-  toast('批次 ' + id + ' 已执行：本次发起 ' + pending.length + ' 条');
+  toast('批次 ' + id + ' 已执行：本次执行 ' + pending.length + ' 条');
 }
 
 /* ---------- 对外：接收云导入生成的新批次 ---------- */
@@ -2586,7 +2592,7 @@ function addBatch(o, fid){
          + pad(d.getHours()) + pad(d.getMinutes()) + pad(PB.seq));
   var rows = (o.rows || []).map(function (r, i){
     return { id: 'N' + PB.seq + '_' + i, pat: r.pat, study: r.study, uid: r.uid, utime: r.utime || '',
-             org: r.org || o.org, time: r.time || fstamp(d), st: '未发起', stime: '' };
+             org: r.org || o.org, time: r.time || fstamp(d), st: '未执行', stime: '' };
   });
   PB.batches.unshift({
     id: id, time: fstamp(d), org: o.org || '—', orgs: o.orgs || [], dev: o.dev || 'CT', op: '钱多多', rows: rows
@@ -2695,9 +2701,6 @@ window.PB = PB;
   };
 
   function dApply(){ D.page = 1; renderDetail(); }
-  document.getElementById('dState').onchange = function (){
-    D.state = this.value; dApply();
-  };
   document.getElementById('dFrom').onchange = function (){ D.from = this.value; dApply(); };
   document.getElementById('dTo').onchange   = function (){ D.to   = this.value; dApply(); };
 
@@ -2714,7 +2717,7 @@ window.PB = PB;
     D.sel[k] = !!e.target.checked;
     renderDetail();
   };
-  /* 执行：对勾选的机构批量发起 */
+  /* 执行：对勾选的机构批量执行 */
   document.getElementById('dSend').onclick = function (){
     var ids = selPendingIds();
     if (!ids.length){ toast('请先勾选机构'); return; }
@@ -2722,10 +2725,10 @@ window.PB = PB;
     selKeys().forEach(function (k){ orgN[k.split('||')[0]] = 1; });
     var n = sendRows(ids);
     renderDetail(); renderBatch();
-    toast('已执行：' + Object.keys(orgN).length + ' 家机构，发起 ' + n + ' 条');
+    toast('已执行：' + Object.keys(orgN).length + ' 家机构，执行 ' + n + ' 条');
   };
 
-  /* 记录级：表头筛选（检查时间 / 发起状态 / 发起时间）即时生效 */
+  /* 记录级：表头筛选（检查时间 / 执行状态 / 执行时间）即时生效 */
   function rApply(){
     REC.pat    = document.getElementById('rPat').value.trim();
     REC.study  = document.getElementById('rStudy').value.trim();
@@ -2795,7 +2798,7 @@ window.PB = PB;
     if (v > mp) v = mp;
     D.page = v; renderDetail();
   };
-  /* 记录级不再提供单条发起（操作列已删除），批量发起统一在机构层执行 */
+  /* 记录级不再提供单条执行（操作列已删除），批量执行统一在机构层执行 */
   document.getElementById('rPg').onclick = function (e){
     var p = e.target.getAttribute && e.target.getAttribute('data-rp');
     if (p){ REC.page = +p; renderRec(); }
@@ -2903,7 +2906,7 @@ function clRender(){
     });
     var names = Object.keys(byOrg).sort();
     sEl.innerHTML = '<div class="cnote">当前范围包含 ' + names.length + ' 家机构、共 ' + rows.length
-      + ' 条可导入数据；明细在此模式下不展示，可整体发起补发。</div>'
+      + ' 条可导入数据；明细在此模式下不展示，可整体执行补发。</div>'
       + '<table><thead><tr><th>机构名称</th>'
       + '<th class="snum" style="width:140px">可导入条数</th></tr></thead><tbody>'
       + names.map(function (o){
@@ -3016,7 +3019,7 @@ function bkSubmit(){
                      });
   var id = addBatch({ org: names[0] + ' 等 ' + names.length + ' 家', orgs: names, dev: '多设备', rows: rows });
   closeBatch();
-  toast('已发起补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + id);
+  toast('已执行补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + id);
 }
 
 function openCloud(mode){
@@ -3054,7 +3057,7 @@ function cloudAll(){
   var bid = PB.batches[0].id;
   CL.sel = {};
   closeCloud();
-  toast('已发起补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + bid);
+  toast('已执行补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + bid);
 }
 
 function cloudConfirm(){
@@ -3072,7 +3075,7 @@ function cloudConfirm(){
     rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
   });
   renderBatch();
-  toast('云导入已提交：共 ' + rows.length + ' 条，可在明细中查看发起进度');
+  toast('云导入已提交：共 ' + rows.length + ' 条，可在明细中查看执行进度');
 }
 
 (function(){
