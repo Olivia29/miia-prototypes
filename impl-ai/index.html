@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V2.51.0 迭代 · 实施与AI工具 · MIIA-AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;font-size:13px;color:#1F2937;
+  display:flex;flex-direction:column;overflow:hidden;background:#F4F7FB}
+button{font-family:inherit;cursor:pointer}
+.nav{height:48px;background:#1E3A6F;color:#fff;display:flex;align-items:center;padding:0 16px;flex:0 0 48px;z-index:5}
+.nav .lg{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.5px}
+.nav .lg i{width:24px;height:24px;border-radius:5px;background:#fff;color:#1E3A6F;font-style:normal;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.nav .lg em{font-style:normal;font-size:12.5px;opacity:.85;font-weight:400;border-left:1px solid rgba(255,255,255,.28);padding-left:9px}
+.nav .ver{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#2F6BFF;color:#fff;
+  font-weight:600;letter-spacing:.3px;margin-left:2px}
+.nav .sp{flex:1}
+.nav .usr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nav .usr i{width:26px;height:26px;border-radius:50%;background:#2F6BFF;color:#fff;font-style:normal;
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav .win{display:flex;gap:12px;font-size:14px;opacity:.85;margin-left:16px}
+.body{flex:1;min-height:0;display:flex}
+.side{width:196px;flex:0 0 196px;background:#1B2C4F;color:#fff;overflow-y:auto;padding:10px 0 16px}
+.mi{display:flex;align-items:center;gap:9px;height:38px;padding:0 14px;font-size:13px;color:rgba(255,255,255,.8);
+  cursor:pointer;position:relative;user-select:none;white-space:nowrap}
+.mi:hover{background:rgba(255,255,255,.07);color:#fff}
+.mi svg{width:15px;height:15px;flex:0 0 15px;stroke:currentColor;fill:none;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.mi .arr{margin-left:auto;font-size:9px;opacity:.55;transition:transform .16s}
+.mi.open .arr{transform:rotate(90deg)}
+.mi.on{background:rgba(47,107,255,.30);color:#fff}
+.mi.on:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#4C8DFF}
+.sub{overflow:hidden}
+.sub .mi{height:34px;padding-left:40px;font-size:12.5px;color:rgba(255,255,255,.66)}
+.sub .mi.on{color:#fff;background:rgba(47,107,255,.30)}
+.sub .mi.on:before{left:0;width:3px;background:#4C8DFF}
+.sub.hide{display:none}
+.side .tip{padding:14px;font-size:11.5px;color:rgba(255,255,255,.35);line-height:1.7}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:#F4F7FB}
+.phead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:13px 16px 11px}
+.phead h1{font-size:17px;font-weight:700;color:#173D43;letter-spacing:.3px}
+.phead .crumb{margin-left:auto;font-size:12.5px;color:#8A94A6}
+.phead .crumb b{color:#2F6BFF;font-weight:600}
+.frameWrap{flex:1;min-height:0;margin:0 12px 12px;background:#fff;border:1px solid #E3E9F2;border-radius:6px;
+  overflow:hidden;display:flex}
+iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="lg"><i>YH</i>MIIA-AI<em>原型演示</em><span class="ver">V2.51.0</span></div>
+  <div class="sp"></div>
+  <div class="usr"><i>YH</i><b style="font-weight:400">影禾医脉</b></div>
+  <div class="win"><span>—</span><span>▢</span><span>✕</span></div>
+
+<div class="body">
+  <div class="side" id="side">
+    <div class="mi open on" id="miImpl">
+      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3l9.4-9.4a4 4 0 0 0-2-2z"/></svg>实施管理<span class="arr">▸</span>
+    </div>
+    <div class="sub" id="subImpl">
+      <div class="mi on" data-v="inst">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>机构规则</div>
+    </div>
+    <div class="mi open" id="miAi">
+      <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></svg>AI工具管理<span class="arr">▸</span>
+    </div>
+    <div class="sub" id="subAi">
+      <div class="mi" data-v="shelf">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>上架中心</div>
+    </div>
+    <div class="tip">当前版本 V2.51.0 迭代<br>实施管理 · AI工具管理（独立站点）</div>
+  </div>
+
+  <div class="main">
+    <div class="phead">
+      <h1>V2.51.0</h1>
+      <div class="crumb" id="crumb">实施管理 / <b>机构规则</b></div>
+    </div>
+    <div class="frameWrap"><iframe id="frame" title="原型页面"></iframe></div>
+  </div>
+</div>
+
+<template id="tplInst"><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机构规则 · MIIA-AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;background:#F0F2F5;color:#333;
+  font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex:0 0 auto}
+.hd h1{font-size:16px;font-weight:600;color:#303133}
+.hd .sp{flex:1}
+.btn{height:30px;padding:0 13px;border:1px solid #D9D9D9;background:#fff;border-radius:4px;color:#595959;font-size:12.5px}
+.btn:hover{border-color:#1890FF;color:#1890FF}
+.btn.pri{background:#1890FF;border-color:#1890FF;color:#fff}
+.btn.pri:hover{background:#40A9FF;color:#fff}
+.btn.sync{border-color:#52C41A;color:#52C41A}
+.btn.sync:hover{background:#F6FFED;border-color:#52C41A;color:#52C41A}
+.fbar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border-radius:4px;padding:10px 12px;
+  margin-bottom:10px;flex:0 0 auto;border:1px solid #F0F0F0}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi label{font-size:12px;color:#8C8C8C}
+.fi input,.fi select{height:30px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;font-size:12.5px;
+  color:#333;background:#fff;outline:none;font-family:inherit}
+.fi input{width:170px}
+.fi input:focus,.fi select:focus{border-color:#1890FF}
+.fbar .sp{flex:1}
+.card{background:#fff;border-radius:4px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid #F0F0F0}
+.tw{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;background:#F5F7FA;color:#333;font-weight:600;text-align:left;
+  padding:9px 10px;border-bottom:1px solid #EBEEF5;white-space:nowrap}
+tbody td{padding:9px 10px;border-bottom:1px solid #F0F0F0;color:#333;vertical-align:middle;white-space:nowrap}
+tbody tr:hover td{background:#F5F9FF}
+.ell{display:block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk{color:#1890FF;cursor:pointer;font-size:12.5px}
+.lnk:hover{text-decoration:underline}
+.lnk+.lnk{margin-left:11px}
+.dot{display:inline-flex;align-items:center;gap:6px}
+.dot i{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+.tagx{font-size:11px;padding:1px 7px;border-radius:9px;background:#FFF7E6;color:#D46B08;margin-left:8px}
+.tagx.ok{background:#F6FFED;color:#52C41A}
+.pg{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px;border-top:1px solid #F0F0F0;
+  color:#8C8C8C;font-size:12.5px}
+.pg .sp{flex:1}
+.pg .p{min-width:28px;height:28px;border:1px solid #D9D9D9;background:#fff;border-radius:4px;color:#595959;font-size:12.5px}
+.pg .p.on{background:#1890FF;border-color:#1890FF;color:#fff}
+.pg .p[disabled]{color:#D9D9D9;cursor:not-allowed}
+.pg .gap{color:#BFBFBF}
+.empty{padding:50px 0;text-align:center;color:#BFBFBF}
+/* 弹窗 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.mask.hidden{display:none}
+.dlg{background:#fff;border-radius:6px;width:min(1080px,94vw);height:76vh;display:flex;flex-direction:column;
+  box-shadow:0 16px 44px rgba(0,0,0,.22);overflow:hidden}
+.dh{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid #F0F0F0;flex:0 0 auto}
+.dh h3{font-size:15px;font-weight:600;color:#303133}
+.dh .sub2{font-size:12.5px;color:#8C8C8C}
+.dh .sp{flex:1}
+.dh .x{width:24px;height:24px;line-height:22px;text-align:center;border-radius:4px;color:#BFBFBF;cursor:pointer;font-size:16px}
+.dh .x:hover{background:#F5F5F5;color:#595959}
+.syncTip{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#FFFBE6;border-bottom:1px solid #FFE58F;
+  font-size:12.5px;color:#AD6800;flex:0 0 auto}
+.syncTip.hidden{display:none}
+.syncTip .sp{flex:1}
+.dbody{flex:1;min-height:0;display:flex}
+.dleft{width:200px;flex:0 0 200px;border-right:1px solid #F0F0F0;display:flex;flex-direction:column;background:#FAFBFD}
+.dleft .lt{padding:10px 12px 8px;font-size:12px;color:#8C8C8C}
+.rlist{flex:1;min-height:0;overflow-y:auto}
+.ri{display:flex;align-items:center;gap:7px;padding:10px 12px;font-size:12.5px;color:#333;cursor:pointer;
+  border-left:3px solid transparent}
+.ri:hover{background:#F0F6FF}
+.ri.on{background:#E6F4FF;border-left-color:#1890FF;color:#1890FF;font-weight:600}
+.ri .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri .tag{font-size:11px;padding:1px 6px;border-radius:8px;background:#F0F0F0;color:#8C8C8C;font-weight:400}
+.ri .tag.def{background:#FFF7E6;color:#D46B08}
+.ri .del,.ri .lock{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}
+.ri .del svg,.ri .lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ri .del{color:#BFBFBF;cursor:pointer}
+.ri .del:hover{color:#FF4D4F}
+.ri .lock{color:#C9CDD4;cursor:not-allowed}
+.addRule{margin:8px 12px 12px;height:30px;border:1px dashed #1890FF;background:#fff;border-radius:4px;
+  color:#1890FF;font-size:12.5px;width:calc(100% - 24px)}
+.addRule:hover{background:#F0F7FF}
+.dright{flex:1;min-width:0;display:flex;flex-direction:column}
+.uidrow{display:flex;align-items:center;gap:8px;padding:12px 16px 8px}
+.uidrow label{font-size:12.5px;color:#595959;flex:0 0 auto}
+.uidrow input{flex:1;min-width:0;height:30px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;
+  font-size:12.5px;outline:none;font-family:inherit}
+.uidrow input:focus{border-color:#1890FF}
+.conds{flex:1;min-height:0;overflow-y:auto;padding:0 16px 10px}
+.cond{border:1px solid #EBEEF5;border-radius:4px;margin-bottom:10px;background:#fff}
+.cond .chd{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#FAFBFC;border-bottom:1px solid #F0F0F0}
+.cond .chd b{font-size:12.5px}
+.cond .chd .sp{flex:1}
+.cond .chd .lnk{font-size:12px}
+.cond .cbody{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;padding:10px 12px;align-items:center}
+.cond .cbody label{font-size:12.5px;color:#595959}
+.cond .cbody input,.cond .cbody select{height:30px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;
+  font-size:12.5px;color:#333;background:#fff;outline:none;font-family:inherit;width:100%}
+.addCond{margin:0 16px 12px;height:32px;border:1px dashed #1890FF;background:#fff;border-radius:4px;color:#1890FF;
+  font-size:12.5px;width:calc(100% - 32px)}
+.addCond:hover{background:#F0F7FF}
+.dfoot{display:flex;align-items:center;gap:8px;padding:11px 16px;border-top:1px solid #F0F0F0;flex:0 0 auto}
+.dfoot .sp{flex:1}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%) translateY(-8px);background:#333;color:#fff;
+  padding:9px 16px;border-radius:4px;font-size:12.5px;opacity:0;pointer-events:none;transition:.22s;z-index:90}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.ri .nm{cursor:text}
+.ri .nmInp{width:100%;height:22px;font-size:12.5px;border:1px solid #0B63CE;border-radius:4px;padding:0 4px;font-family:inherit}
+.ri .ren{display:none;margin-left:4px;color:#8A94A6;cursor:pointer;line-height:0}
+.ri:hover .ren{display:inline-block}
+.ri .ren svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ri .ren:hover{color:#0B63CE}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>机构规则</h1>
+    <div class="sp"></div>
+    <button class="btn" id="btnRefresh">刷新</button>
+    <button class="btn" id="btnResetAll">重置</button>
+  </div>
+
+  <div class="fbar">
+    <div class="fi"><label>机构</label><select id="fOrg"><option value="">全部机构</option></select></div>
+    <div class="fi"><label>适用检查项目</label><input id="fItem" placeholder="请输入"></div>
+    <div class="fi"><label>匹配状态</label>
+      <select id="fState"><option value="">请选择</option><option>已匹配</option><option>未匹配</option></select>
+    </div>
+    <div class="sp"></div>
+    <button class="btn" id="btnReset">重置</button>
+    <button class="btn pri" id="btnQuery">查询</button>
+  </div>
+
+  <div class="card">
+    <div class="tw">
+      <table id="tbl">
+        <thead><tr>
+          <th>序号</th><th>机构</th><th>适用检查项目</th><th>AI工具</th><th>匹配规则</th><th>更新时间</th><th>操作</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div class="pg" id="pg"></div>
+  </div>
+</div>
+
+<div class="mask hidden" id="mkRule">
+  <div class="dlg">
+    <div class="dh">
+      <h3>设置匹配规则</h3>
+      <span class="sub2" id="rSub"></span>
+      <div class="sp"></div>
+      <div class="x" data-ix>×</div>
+    </div>
+    <div class="syncTip hidden" id="syncTip">
+      <span id="syncTxt"></span>
+      <div class="sp"></div>
+      <button class="btn sync" id="btnSync2">＋ 追加最新数据要求</button>
+    </div>
+    <div class="dbody">
+      <div class="dleft">
+        <div class="lt">规则名称</div>
+        <div class="rlist" id="rList"></div>
+        <button class="addRule" id="btnAddRule">＋ 新增规则</button>
+      </div>
+      <div class="dright">
+        <div class="uidrow">
+          <label>输入UID</label>
+          <input id="uidInput" placeholder="输入UID">
+          <button class="btn" id="btnVerify">校验</button>
+          <button class="btn" id="btnDicom">查看DICOM</button>
+        </div>
+        <div class="conds" id="rConds"></div>
+        <button class="addCond" id="btnAddCond">＋ 新增条件</button>
+      </div>
+    </div>
+    <div class="dfoot">
+      <button class="btn sync" id="btnSync">＋ 追加最新数据要求</button>
+      <div class="sp"></div>
+      <button class="btn" data-ix>取消</button>
+      <button class="btn pri" id="btnRuleOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ---------- 基础 ---------- */
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function fstamp(d){
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' '
+       + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function uniq(a){ var r = []; a.forEach(function(x){ if (r.indexOf(x) < 0) r.push(x); }); return r; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function toast(m){
+  var t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2400);
+}
+
+/* ---------- 数据 ---------- */
+var ORGS = ['四川大学华西医院','贵溪市中医院','南昌市第一医院','金华广福医院','遂川第一人民医院','赤壁市人民医院'];
+var TOOLS = ['心血管不良事件预测','CT胸腹部骨质病变检测','肺结节筛查','骨折检测','冠脉钙化积分',
+             '骨龄评估','脑出血检测','乳腺肿块检测','肝脏分段','骨密度测量'];
+var PARTS = ['胸部','颅脑','四肢及关节','腹部','心脏'];
+
+var FIELDS = [
+  ['modality', 'modality (模态)'],
+  ['sliceThickness', 'sliceThickness (层厚)'],
+  ['institutionName', 'institutionName (机构名称)'],
+  ['manufacturer', 'manufacturer (设备厂商)'],
+  ['bodyPart', 'bodyPart (检查部位)'],
+  ['studyDescription', 'studyDescription (检查描述)']
+];
+var OPS = [
+  ['contain', 'contain (包含)'],
+  ['not contain', 'not contain (不包含)'],
+  ['=', '= (等于)'],
+  ['!=', '!= (不等于)'],
+  ['<=', '<= (小于等于)'],
+  ['>=', '>= (大于等于)'],
+  ['in list', 'in list (在列表中)']
+];
+
+function localRules(){          /* 与上架中心默认规则一致的初始值 */
+  return [
+    { id: 'r_modal', name: '模态', def: true, conds: [{ field: 'modality', op: 'contain', val: 'CT', note: '' }] },
+    { id: 'r_thick', name: '层厚', def: true, conds: [{ field: 'sliceThickness', op: '<=', val: '3', note: '' }] }
+  ];
+}
+
+var ROWS = (function(){
+  var out = [], base = new Date(2026, 10, 5, 9, 12, 8);
+  for (var i = 0; i < 62; i++){
+    var d = new Date(base.getTime() - i * 7 * 3600000);
+    var rules = localRules();
+    if (i % 4 === 0){          /* 部分机构额外配了本地规则 */
+      rules.push({ id: 'r_inst', name: '机构', def: false,
+        conds: [{ field: 'institutionName', op: 'contain', val: 'HUAXI', note: '' }] });
+    }
+    out.push({
+      idx: i + 1, id: 'IR' + i,
+      org: ORGS[i % ORGS.length],
+      item: TOOLS[i % TOOLS.length],
+      part: PARTS[i % PARTS.length],
+      matched: i % 6 !== 5,
+      updated: fstamp(d),
+      rules: rules
+    });
+  }
+  return out;
+})();
+
+/* ---------- 上架中心数据（跨页面） ---------- */
+function shelfData(){
+  try { return (window.parent && window.parent.SHELF_DATA) || null; } catch (e) { return null; }
+}
+function latestFor(tool){
+  var d = shelfData();
+  if (!d || !d.tools || !d.tools.length) return null;
+  var hit = null;
+  for (var i = 0; i < d.tools.length; i++) if (d.tools[i].tool === tool){ hit = d.tools[i]; break; }
+  if (!hit) hit = d.tools[0];
+  return { at: d.at, tool: hit.tool, rules: clone(hit.rules) };
+}
+function norm(rules){
+  return JSON.stringify((rules || []).map(function (r){
+    return { n: r.name, c: r.conds.map(function (c){ return [c.field, c.op, String(c.val||'')]; }) };
+  }));
+}
+function sameAsShelf(row){
+  var l = latestFor(row.item);
+  if (!l) return true;
+  return norm(l.rules) === norm(row.rules);
+}
+
+/* ---------- 列表 ---------- */
+var S = { org:'', item:'', state:'', page:1, size:10 };
+function list(){
+  return ROWS.filter(function (r){
+    if (S.org && r.org !== S.org) return false;
+    if (S.item && r.item.toUpperCase().indexOf(S.item.toUpperCase()) < 0) return false;
+    if (S.state === '已匹配' && !r.matched) return false;
+    if (S.state === '未匹配' && r.matched) return false;
+    return true;
+  });
+}
+function render(){
+  var rows = list();
+  var maxP = Math.max(1, Math.ceil(rows.length / S.size));
+  if (S.page > maxP) S.page = maxP;
+  var show = rows.slice((S.page - 1) * S.size, S.page * S.size);
+  var tb = document.getElementById('tb');
+  if (!show.length){
+    tb.innerHTML = '<tr><td colspan="7"><div class="empty">没有符合条件的机构规则</div></td></tr>';
+  } else {
+    tb.innerHTML = show.map(function (r){
+      var col = r.matched ? '#52C41A' : '#BFBFBF';
+      var sync = sameAsShelf(r) ? '' : '<span class="tagx">待同步</span>';
+      return '<tr>'
+        + '<td>' + r.idx + '</td>'
+        + '<td>' + esc(r.org) + '</td>'
+        + '<td><span class="ell" title="' + esc(r.item) + '">' + esc(r.item) + '</span></td>'
+        + '<td>' + esc(r.item) + '</td>'
+        + '<td><span class="dot"><i style="background:' + col + '"></i>' + (r.matched ? '已匹配' : '未匹配') + '</span>'
+        +   ' · ' + r.rules.length + ' 条规则' + sync + '</td>'
+        + '<td>' + esc(r.updated) + '</td>'
+        + '<td><a class="lnk" data-rule="' + r.id + '">查看规则</a>'
+        + '<a class="lnk" data-hist="' + r.id + '">历史记录</a>'
+        + '<a class="lnk" data-match="' + r.id + '">查看匹配</a></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  var p = '<button class="p" data-p="' + (S.page - 1) + '"' + (S.page <= 1 ? ' disabled' : '') + '>‹</button>';
+  var nums = [];
+  for (var n = 1; n <= maxP; n++) if (n <= 3 || n === maxP || Math.abs(n - S.page) <= 1) nums.push(n);
+  var last = 0;
+  nums.forEach(function (n){
+    if (last && n - last > 1) p += '<span class="gap">…</span>';
+    p += '<button class="p' + (n === S.page ? ' on' : '') + '" data-p="' + n + '">' + n + '</button>';
+    last = n;
+  });
+  p += '<button class="p" data-p="' + (S.page + 1) + '"' + (S.page >= maxP ? ' disabled' : '') + '>›</button>';
+  document.getElementById('pg').innerHTML = '<span>共 <b>' + rows.length + '</b> 条</span><span class="sp"></span>' + p;
+}
+
+/* ---------- 匹配规则弹窗 ---------- */
+var R = { rowId:'', rules:[], cur:0 };
+
+function fieldOpts(sel){
+  return FIELDS.map(function (f){ return '<option value="' + f[0] + '"' + (f[0] === sel ? ' selected' : '') + '>' + esc(f[1]) + '</option>'; }).join('');
+}
+function opOpts(sel){
+  return OPS.map(function (o){ return '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
+}
+
+function renderRules(){
+  var ICON_REN = '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  var ICON_DEL = '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
+  document.getElementById('rList').innerHTML = R.rules.map(function (r, i){
+    var right = '<span class="ren" data-rnm="' + i + '" title="重命名规则">' + ICON_REN + '</span>'
+              + '<span class="del" data-dr="' + i + '" title="删除规则">' + ICON_DEL + '</span>';
+    return '<div class="ri' + (i === R.cur ? ' on' : '') + '" data-rsel="' + i + '">'
+      + '<span class="nm" title="双击可改名">' + esc(r.name) + '</span>'
+      + '<span class="tag' + (r.def ? ' def' : '') + '">' + (r.def ? '默认' : '自定义') + '</span>'
+      + right + '</div>';
+  }).join('');
+  renderConds();
+  var _row = ROWS.filter(function (x){ return x.id === R.rowId; })[0];
+  if (_row) refreshSyncTip(_row);
+}
+function startRename(i){
+  var row = document.querySelectorAll('#rList .ri')[i];
+  if (!row) return;
+  var nm = row.querySelector('.nm');
+  if (!nm) return;
+  var old = R.rules[i].name;
+  var inp = document.createElement('input');
+  inp.className = 'nmInp'; inp.value = old;
+  nm.replaceWith(inp); inp.focus(); inp.select();
+  function done(){
+    if (!inp.parentNode) return;
+    var v = (inp.value || '').trim();
+    if (v && v !== old){
+      var dup = R.rules.some(function(x, k){ return k !== i && x.name === v; });
+      if (dup){ toast('已存在同名规则「' + v + '」'); v = old; }
+      R.rules[i].name = v;
+      renderRules();
+      if (v !== old) toast('规则已改名为「' + v + '」');
+      return;
+    }
+    renderRules();
+  }
+  inp.onblur = function(){ done(); };
+  inp.onkeydown = function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+    else if (e.key === 'Escape'){ inp.value = old; inp.blur(); }
+  };
+}
+function renderConds(){
+  var r = R.rules[R.cur];
+  if (!r){ document.getElementById('rConds').innerHTML = ''; return; }
+  document.getElementById('rConds').innerHTML = r.conds.map(function (c, j){
+    return '<div class="cond">'
+      + '<div class="chd"><b>条件' + (j + 1) + '</b><div class="sp"></div>'
+      + '<a class="lnk danger" data-dc="' + j + '">删除</a></div>'
+      + '<div class="cbody">'
+      + '<label>Tag</label><select data-cf="' + j + '">' + fieldOpts(c.field) + '</select>'
+      + '<label>对比条件</label><select data-co="' + j + '">' + opOpts(c.op) + '</select>'
+      + '<label>值（多个英文逗号分割）</label><input data-cv="' + j + '" value="' + esc(c.val) + '" placeholder="如：DR,CR,MG">'
+      + '<label>备注</label><input data-cn="' + j + '" value="' + esc(c.note || '') + '" placeholder="选填">'
+      + '</div></div>';
+  }).join('');
+}
+
+function openRules(rowId){
+  var row = ROWS.filter(function (x){ return x.id === rowId; })[0];
+  R = { rowId: rowId, rules: clone(row.rules), cur: 0 };
+  document.getElementById('rSub').textContent = row.org + ' · ' + row.item;
+  document.getElementById('uidInput').value = '';
+  renderRules();
+  refreshSyncTip(row);
+  document.getElementById('mkRule').classList.remove('hidden');
+}
+function closeRules(){ document.getElementById('mkRule').classList.add('hidden'); }
+
+function pendingFromShelf(row){
+  var l = latestFor(row.item);
+  if (!l) return null;
+  /* 弹窗内以正在编辑的 R.rules 为准，删掉/改名后提示条要跟着变 */
+  var local = (window.R && R.rowId === row.id && R.rules && R.rules.length) ? R.rules : (row.rules || []);
+  var have = {}; local.forEach(function(r){ have[r.name] = true; });
+  var miss = l.rules.filter(function(r){ return !have[r.name]; });
+  return { l: l, miss: miss };
+}
+function refreshSyncTip(row){
+  var p = pendingFromShelf(row);
+  var tip = document.getElementById('syncTip');
+  if (!p || !p.miss.length){ tip.classList.add('hidden'); return; }
+  document.getElementById('syncTxt').textContent =
+    '上架中心「' + p.l.tool + '」有 ' + p.miss.length + ' 条新数据要求（' + p.l.at + '）：'
+    + p.miss.map(function(r){ return r.name; }).join('、') + '，可追加到本机构规则';
+  tip.classList.remove('hidden');
+}
+
+function doSync(){
+  var row = ROWS.filter(function (x){ return x.id === R.rowId; })[0];
+  var p = pendingFromShelf(row);
+  if (!p){ toast('未获取到上架中心数据要求，请先到「AI工具管理 / 上架中心」查看一次'); return; }
+  if (!p.miss.length){
+    document.getElementById('syncTip').classList.add('hidden');
+    toast('没有可追加的数据要求：上架中心 ' + p.l.rules.length + ' 条均已在本机构规则中');
+    return;
+  }
+  var added = [];
+  p.miss.forEach(function(r){
+    var cp = clone(r);
+    cp.id = 'r_app_' + Date.now() + '_' + added.length;
+    cp.def = false;              /* 追加进来的按机构自定义管理：可改名、可删除 */
+    R.rules.push(cp); added.push(cp.name);
+  });
+  R.cur = R.rules.length - 1;
+  renderRules();
+  document.getElementById('syncTip').classList.add('hidden');
+  var dup = p.l.rules.length - added.length;
+  toast('已追加 ' + added.length + ' 条：' + added.join('、')
+        + (dup ? '；另有 ' + dup + ' 条同名规则保留机构本地配置，未覆盖' : ''));
+}
+
+function addRule(){
+  R.rules.push({ id:'r_new_' + R.rules.length + '_' + Date.now(), name:'新规则' + (R.rules.length + 1),
+                 def:false, conds:[{ field:'modality', op:'contain', val:'', note:'' }] });
+  R.cur = R.rules.length - 1; renderRules();
+}
+function delRule(i){
+  var r = R.rules[i];
+  if (!r) return;
+  if (R.rules.length <= 1){ toast('至少保留 1 条规则'); return; }
+  R.rules.splice(i, 1);
+  if (R.cur >= R.rules.length) R.cur = R.rules.length - 1;
+  if (R.cur < 0) R.cur = 0;
+  renderRules(); toast('已删除规则「' + r.name + '」');
+}
+function addCond(){
+  var r = R.rules[R.cur];
+  if (!r) return;
+  r.conds.push({ field:'modality', op:'contain', val:'', note:'' });
+  renderConds();
+}
+function saveRules(){
+  var row = ROWS.filter(function (x){ return x.id === R.rowId; })[0];
+  row.rules = clone(R.rules);
+  row.matched = true;
+  row.updated = fstamp(new Date());
+  closeRules(); render();
+  toast('匹配规则已保存，共 ' + row.rules.length + ' 条规则');
+}
+
+/* ---------- 绑定 ---------- */
+(function init(){
+  ORGS.forEach(function (o){ document.getElementById('fOrg').insertAdjacentHTML('beforeend', '<option>' + esc(o) + '</option>'); });
+
+  document.getElementById('btnQuery').onclick = function (){
+    S.org = document.getElementById('fOrg').value;
+    S.item = document.getElementById('fItem').value.trim();
+    S.state = document.getElementById('fState').value;
+    S.page = 1; render();
+  };
+  var reset = function (){
+    ['fOrg','fItem','fState'].forEach(function (id){ document.getElementById(id).value = ''; });
+    S.org = S.item = S.state = ''; S.page = 1; render();
+  };
+  document.getElementById('btnReset').onclick = reset;
+  document.getElementById('btnResetAll').onclick = reset;
+  document.getElementById('btnRefresh').onclick = function (){ render(); toast('已刷新'); };
+  document.getElementById('pg').onclick = function (e){
+    var p = e.target.getAttribute && e.target.getAttribute('data-p');
+    if (p){ S.page = +p; render(); }
+  };
+
+  document.getElementById('tb').onclick = function (e){
+    var t = e.target;
+    var id = t.getAttribute && (t.getAttribute('data-rule') || t.getAttribute('data-hist') || t.getAttribute('data-match'));
+    if (!id) return;
+    if (t.getAttribute('data-rule')){ openRules(id); return; }
+    var row = ROWS.filter(function (x){ return x.id === id; })[0];
+    toast((t.getAttribute('data-hist') ? '历史记录：' : '查看匹配：') + row.item + '（示意）');
+  };
+
+  document.getElementById('rList').onclick = function (e){
+    var t = e.target;
+    var renEl = t.closest ? t.closest('[data-rnm]') : null;
+    if (renEl){ e.stopPropagation(); startRename(+renEl.getAttribute('data-rnm')); return; }
+    var delEl = t.closest ? t.closest('[data-dr]') : null;
+    if (delEl){ e.stopPropagation(); delRule(+delEl.getAttribute('data-dr')); return; }
+    var sel = t.closest ? t.closest('[data-rsel]') : null;
+    if (sel){ R.cur = +sel.getAttribute('data-rsel'); renderRules(); }
+  };
+  document.getElementById('rList').ondblclick = function (e){
+    var nm = e.target.closest ? e.target.closest('.nm') : null;
+    if (!nm) return;
+    var row = nm.closest('[data-rsel]');
+    if (row) startRename(+row.getAttribute('data-rsel'));
+  };
+  document.getElementById('rConds').onclick = function (e){
+    var d = e.target.getAttribute && e.target.getAttribute('data-dc');
+    if (!d) return;
+    var r = R.rules[R.cur];
+    if (r.conds.length <= 1){ toast('至少保留 1 个条件'); return; }
+    r.conds.splice(+d, 1); renderConds();
+  };
+  document.getElementById('mkRule').onchange = function (e){
+    var t = e.target, r = R.rules[R.cur], j;
+    if ((j = t.getAttribute('data-cf')) !== null && r) r.conds[+j].field = t.value;
+    else if ((j = t.getAttribute('data-co')) !== null && r) r.conds[+j].op = t.value;
+  };
+  document.getElementById('mkRule').oninput = function (e){
+    var t = e.target, r = R.rules[R.cur], j;
+    if ((j = t.getAttribute('data-cv')) !== null && r) r.conds[+j].val = t.value;
+    else if ((j = t.getAttribute('data-cn')) !== null && r) r.conds[+j].note = t.value;
+  };
+  document.getElementById('btnAddRule').onclick = addRule;
+  document.getElementById('btnAddCond').onclick = addCond;
+  document.getElementById('btnRuleOk').onclick = saveRules;
+  document.getElementById('btnSync').onclick = doSync;
+  document.getElementById('btnSync2').onclick = doSync;
+  document.getElementById('btnVerify').onclick = function (){ toast('UID 校验通过（示意）'); };
+  document.getElementById('btnDicom').onclick = function (){ toast('打开 DICOM 查看器（示意）'); };
+  [].forEach.call(document.querySelectorAll('[data-ix]'), function (x){ x.onclick = closeRules; });
+  document.getElementById('mkRule').onclick = function (e){ if (e.target === this) closeRules(); };
+
+  render();
+})();
+</script>
+</body>
+</html>
+</template>
+
+<template id="tplShelf"><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上架中心 · MIIA-AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;background:#F0F2F5;color:#333;
+  font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+.wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex:0 0 auto}
+.hd h1{font-size:16px;font-weight:600;color:#303133}
+.hd .sp{flex:1}
+.btn{height:30px;padding:0 13px;border:1px solid #D9D9D9;background:#fff;border-radius:4px;color:#595959;font-size:12.5px}
+.btn:hover{border-color:#1890FF;color:#1890FF}
+.btn.pri{background:#1890FF;border-color:#1890FF;color:#fff}
+.btn.pri:hover{background:#40A9FF;color:#fff}
+.fbar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:#fff;border-radius:4px;padding:10px 12px;
+  margin-bottom:10px;flex:0 0 auto;border:1px solid #F0F0F0}
+.fi{display:flex;flex-direction:column;gap:5px}
+.fi label{font-size:12px;color:#8C8C8C}
+.fi input,.fi select{height:30px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;font-size:12.5px;
+  color:#333;background:#fff;outline:none;font-family:inherit}
+.fi input{width:150px}
+.fi input:focus,.fi select:focus{border-color:#1890FF}
+.fbar .sp{flex:1}
+.card{background:#fff;border-radius:4px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid #F0F0F0}
+.tw{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:2;background:#F5F7FA;color:#333;font-weight:600;text-align:left;
+  padding:9px 10px;border-bottom:1px solid #EBEEF5;white-space:nowrap}
+tbody td{padding:9px 10px;border-bottom:1px solid #F0F0F0;color:#333;vertical-align:middle;white-space:nowrap}
+tbody tr:hover td{background:#F5F9FF}
+.ell{display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk{color:#1890FF;cursor:pointer;font-size:12.5px}
+.lnk:hover{text-decoration:underline}
+.lnk+.lnk{margin-left:11px}
+.lnk.danger{color:#FF4D4F}
+.sw{width:38px;height:20px;border-radius:10px;background:#D9D9D9;position:relative;display:inline-block;
+  cursor:pointer;transition:.16s;vertical-align:middle}
+.sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;
+  transition:.16s;pointer-events:none}
+.sw.on{background:#1890FF}
+.sw.on i{left:20px}
+.pg{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px;border-top:1px solid #F0F0F0;
+  color:#8C8C8C;font-size:12.5px}
+.pg .sp{flex:1}
+.pg .p{min-width:28px;height:28px;border:1px solid #D9D9D9;background:#fff;border-radius:4px;color:#595959;font-size:12.5px}
+.pg .p.on{background:#1890FF;border-color:#1890FF;color:#fff}
+.pg .p[disabled]{color:#D9D9D9;cursor:not-allowed}
+.pg .gap{color:#BFBFBF}
+.empty{padding:50px 0;text-align:center;color:#BFBFBF}
+/* 数据要求弹窗 */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.mask.hidden{display:none}
+.dlg{background:#fff;border-radius:6px;width:min(1120px,94vw);height:78vh;display:flex;flex-direction:column;
+  box-shadow:0 16px 44px rgba(0,0,0,.22);overflow:hidden}
+.dh{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid #F0F0F0;flex:0 0 auto}
+.dh h3{font-size:15px;font-weight:600;color:#303133}
+.dh .sub2{font-size:12.5px;color:#8C8C8C}
+.dh .sp{flex:1}
+.dh .x{width:24px;height:24px;line-height:22px;text-align:center;border-radius:4px;color:#BFBFBF;cursor:pointer;font-size:16px}
+.dh .x:hover{background:#F5F5F5;color:#595959}
+.dbody{flex:1;min-height:0;display:flex}
+.dleft{width:220px;flex:0 0 220px;border-right:1px solid #F0F0F0;display:flex;flex-direction:column;background:#FAFBFD}
+.dleft .lt{padding:10px 12px 8px;font-size:12px;color:#8C8C8C}
+.rlist{flex:1;min-height:0;overflow-y:auto}
+.ri{display:flex;align-items:center;gap:7px;padding:10px 12px;font-size:12.5px;color:#333;cursor:pointer;
+  border-left:3px solid transparent}
+.ri:hover{background:#F0F6FF}
+.ri.on{background:#E6F4FF;border-left-color:#1890FF;color:#1890FF;font-weight:600}
+.ri .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri .tag{font-size:11px;padding:1px 6px;border-radius:8px;background:#F0F0F0;color:#8C8C8C;font-weight:400}
+.ri .tag.def{background:#FFF7E6;color:#D46B08}
+.ri .del,.ri .lock{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}
+.ri .del svg,.ri .lock svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ri .del{color:#BFBFBF;cursor:pointer}
+.ri .del:hover{color:#FF4D4F}
+.ri .lock{color:#C9CDD4;cursor:not-allowed}
+.addRule{margin:8px 12px 12px;height:30px;border:1px dashed #1890FF;background:#fff;border-radius:4px;
+  color:#1890FF;font-size:12.5px;width:calc(100% - 24px)}
+.addRule:hover{background:#F0F7FF}
+.dright{flex:1;min-width:0;display:flex;flex-direction:column}
+.drh{padding:12px 16px 6px;font-size:13px;font-weight:600;color:#303133}
+.conds{flex:1;min-height:0;overflow-y:auto;padding:0 16px 10px}
+.cond{border:1px solid #EBEEF5;border-radius:4px;margin-bottom:10px;background:#fff}
+.cond .chd{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#FAFBFC;border-bottom:1px solid #F0F0F0}
+.cond .chd b{font-size:12.5px;color:#303133}
+.cond .chd .sp{flex:1}
+.cond .chd .lnk{font-size:12px}
+.cond .cbody{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;padding:10px 12px;align-items:center}
+.cond .cbody label{font-size:12.5px;color:#595959}
+.cond .cbody input,.cond .cbody select{height:30px;border:1px solid #D9D9D9;border-radius:4px;padding:0 8px;
+  font-size:12.5px;color:#333;background:#fff;outline:none;font-family:inherit;width:100%}
+.cond .cbody input:focus,.cond .cbody select:focus{border-color:#1890FF}
+.addCond{margin:0 16px 12px;height:32px;border:1px dashed #1890FF;background:#fff;border-radius:4px;color:#1890FF;
+  font-size:12.5px;width:calc(100% - 32px)}
+.addCond:hover{background:#F0F7FF}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;padding:11px 16px;border-top:1px solid #F0F0F0;flex:0 0 auto}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%) translateY(-8px);background:#333;color:#fff;
+  padding:9px 16px;border-radius:4px;font-size:12.5px;opacity:0;pointer-events:none;transition:.22s;z-index:90}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>上架中心</h1>
+    <div class="sp"></div>
+    <button class="btn" id="btnRefresh">刷新</button>
+  </div>
+
+  <div class="fbar">
+    <div class="fi"><label>厂商</label><select id="fVendor"><option value="">全部厂商</option></select></div>
+    <div class="fi"><label>模态</label><select id="fMod"><option value="">请选择</option><option>CT</option><option>MR</option><option>DR</option></select></div>
+    <div class="fi"><label>部位</label><select id="fPart"><option value="">请选择</option></select></div>
+    <div class="fi"><label>工具名称</label><input id="fName" placeholder="请输入"></div>
+    <div class="sp"></div>
+    <button class="btn" id="btnReset">重置</button>
+    <button class="btn pri" id="btnQuery">查询</button>
+  </div>
+
+  <div class="card">
+    <div class="tw">
+      <table id="tbl">
+        <thead><tr>
+          <th>序号</th><th>厂商</th><th>工具名称</th><th>工具类型</th><th>云平台</th><th>模态</th>
+          <th>部位</th><th>创建时间</th><th>启用</th><th>规则数</th><th>操作</th>
+        </tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div class="pg" id="pg"></div>
+  </div>
+</div>
+
+<div class="mask hidden" id="mkRule">
+  <div class="dlg">
+    <div class="dh">
+      <h3>数据要求</h3>
+      <span class="sub2" id="rSub"></span>
+      <div class="sp"></div>
+      <div class="x" data-rx>×</div>
+    </div>
+    <div class="dbody">
+      <div class="dleft">
+        <div class="lt">规则列表</div>
+        <div class="rlist" id="rList"></div>
+        <button class="addRule" id="btnAddRule">＋ 新增规则</button>
+      </div>
+      <div class="dright">
+        <div class="drh" id="rTitle">规则条件</div>
+        <div class="conds" id="rConds"></div>
+        <button class="addCond" id="btnAddCond">＋ 新增条件</button>
+      </div>
+    </div>
+    <div class="dfoot">
+      <button class="btn" data-rx>取消</button>
+      <button class="btn pri" id="btnRuleOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ---------- 基础 ---------- */
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function fstamp(d){
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' '
+       + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+}
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function uniq(a){ var r = []; a.forEach(function(x){ if (r.indexOf(x) < 0) r.push(x); }); return r; }
+function toast(m){
+  var t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* ---------- 数据 ---------- */
+var VENDORS = ['达摩院','推想科技','联影智能','数坤科技','深睿医疗','汇医慧影'];
+var TOOLS = ['心血管不良事件预测','CT胸腹部骨质病变检测','肺结节筛查','骨折检测','冠脉钙化积分',
+             '骨龄评估','脑出血检测','乳腺肿块检测','肝脏分段','骨密度测量'];
+var TYPES = ['诊断','筛查','量化'];
+var CLOUDS = ['天翼云（华东）','阿里云（杭州）','华为云（北京）','腾讯云（上海）'];
+var MODS = ['CT','MR','DR'];
+var PARTS = ['胸部','颅脑','四肢及关节','腹部','心脏'];
+
+var FIELDS = [
+  ['modality', 'modality (模态)'],
+  ['sliceThickness', 'sliceThickness (层厚)'],
+  ['institutionName', 'institutionName (机构名称)'],
+  ['manufacturer', 'manufacturer (设备厂商)'],
+  ['bodyPart', 'bodyPart (检查部位)'],
+  ['studyDescription', 'studyDescription (检查描述)']
+];
+var OPS = [
+  ['contain', 'contain (包含)'],
+  ['not contain', 'not contain (不包含)'],
+  ['=', '= (等于)'],
+  ['!=', '!= (不等于)'],
+  ['<=', '<= (小于等于)'],
+  ['>=', '>= (大于等于)'],
+  ['in list', 'in list (在列表中)']
+];
+
+function defRules(mod){
+  return [
+    { id: 'r_modal', name: '模态', def: true,
+      conds: [{ field: 'modality', op: 'contain', val: mod || 'CT', note: '' }] },
+    { id: 'r_thick', name: '层厚', def: true,
+      conds: [{ field: 'sliceThickness', op: '<=', val: '3', note: '' }] }
+  ];
+}
+
+var ROWS = (function(){
+  var out = [], base = new Date(2026, 5, 29, 14, 40, 35);
+  for (var i = 0; i < 75; i++){
+    var d = new Date(base.getTime() - i * 5 * 3600000);
+    var mod = MODS[i % 3];
+    var rules = defRules(mod);
+    if (i && i % 3 === 0){
+      rules.push({ id: 'r_inst', name: '机构', def: false,
+        conds: [{ field: 'institutionName', op: 'contain', val: 'HUAXI', note: '' }] });
+    }
+    if (i && i % 7 === 0){
+      rules.push({ id: 'r_manu', name: '设备厂商', def: false,
+        conds: [{ field: 'manufacturer', op: 'in list', val: 'SIEMENS,GE', note: '' }] });
+    }
+    out.push({
+      idx: i + 1,
+      id: 'S' + i,
+      vendor: VENDORS[i % VENDORS.length],
+      tool: TOOLS[i % TOOLS.length],
+      type: TYPES[i % TYPES.length],
+      cloud: CLOUDS[i % CLOUDS.length],
+      mod: mod,
+      part: PARTS[i % PARTS.length],
+      ctime: fstamp(d),
+      on: i % 9 !== 4,
+      rules: rules
+    });
+  }
+  return out;
+})();
+
+/* ---------- 对外发布：供「机构规则」同步 ---------- */
+function publishShelf(){
+  try {
+    if (!window.parent) return;
+    window.parent.SHELF_DATA = {
+      at: fstamp(new Date()),
+      tools: ROWS.map(function (r){
+        return { vendor: r.vendor, tool: r.tool, mod: r.mod, part: r.part, rules: clone(r.rules) };
+      })
+    };
+  } catch (e) {}
+}
+
+/* ---------- 列表 ---------- */
+var S = { vendor:'', mod:'', part:'', name:'', page:1, size:10 };
+function list(){
+  return ROWS.filter(function (r){
+    if (S.vendor && r.vendor !== S.vendor) return false;
+    if (S.mod && r.mod !== S.mod) return false;
+    if (S.part && r.part !== S.part) return false;
+    if (S.name && r.tool.toUpperCase().indexOf(S.name.toUpperCase()) < 0) return false;
+    return true;
+  });
+}
+function render(){
+  var rows = list();
+  var maxP = Math.max(1, Math.ceil(rows.length / S.size));
+  if (S.page > maxP) S.page = maxP;
+  var show = rows.slice((S.page - 1) * S.size, S.page * S.size);
+  var tb = document.getElementById('tb');
+  if (!show.length){
+    tb.innerHTML = '<tr><td colspan="11"><div class="empty">没有符合条件的工具</div></td></tr>';
+  } else {
+    tb.innerHTML = show.map(function (r){
+      return '<tr>'
+        + '<td>' + r.idx + '</td>'
+        + '<td>' + esc(r.vendor) + '</td>'
+        + '<td><span class="ell" title="' + esc(r.tool) + '">' + esc(r.tool) + '</span></td>'
+        + '<td>' + esc(r.type) + '</td>'
+        + '<td>' + esc(r.cloud) + '</td>'
+        + '<td>' + esc(r.mod) + '</td>'
+        + '<td>' + esc(r.part) + '</td>'
+        + '<td>' + esc(r.ctime) + '</td>'
+        + '<td><span class="sw' + (r.on ? ' on' : '') + '" data-sw="' + r.id + '"><i></i></span></td>'
+        + '<td>' + r.rules.length + '</td>'
+        + '<td><a class="lnk" data-edit="' + r.id + '">编辑</a>'
+        + '<a class="lnk" data-rule="' + r.id + '">数据要求</a>'
+        + '<a class="lnk danger" data-del="' + r.id + '">删除</a></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  var p = '<button class="p" data-p="' + (S.page - 1) + '"' + (S.page <= 1 ? ' disabled' : '') + '>‹</button>';
+  var nums = [];
+  for (var n = 1; n <= maxP; n++) if (n <= 3 || n === maxP || Math.abs(n - S.page) <= 1) nums.push(n);
+  var last = 0;
+  nums.forEach(function (n){
+    if (last && n - last > 1) p += '<span class="gap">…</span>';
+    p += '<button class="p' + (n === S.page ? ' on' : '') + '" data-p="' + n + '">' + n + '</button>';
+    last = n;
+  });
+  p += '<button class="p" data-p="' + (S.page + 1) + '"' + (S.page >= maxP ? ' disabled' : '') + '>›</button>';
+  document.getElementById('pg').innerHTML = '<span>共 <b>' + rows.length + '</b> 条</span><span class="sp"></span>' + p;
+}
+
+/* ---------- 数据要求 ---------- */
+var R = { rowId:'', rules:[], cur:0 };
+
+function fieldOpts(sel){
+  return FIELDS.map(function (f){
+    return '<option value="' + f[0] + '"' + (f[0] === sel ? ' selected' : '') + '>' + esc(f[1]) + '</option>';
+  }).join('');
+}
+function opOpts(sel){
+  return OPS.map(function (o){
+    return '<option value="' + o[0] + '"' + (o[0] === sel ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+  }).join('');
+}
+
+function renderRules(){
+  var box = document.getElementById('rList');
+  box.innerHTML = R.rules.map(function (r, i){
+    var ICON_LOCK = '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+    var ICON_DEL = '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
+    var right = r.def
+      ? '<span class="lock" title="默认规则不可删除">' + ICON_LOCK + '</span>'
+      : '<span class="del" data-dr="' + i + '" title="删除规则">' + ICON_DEL + '</span>';
+    return '<div class="ri' + (i === R.cur ? ' on' : '') + '" data-rsel="' + i + '">'
+      + '<span class="nm">' + esc(r.name) + '</span>'
+      + '<span class="tag' + (r.def ? ' def' : '') + '">' + (r.def ? '默认' : '自定义') + '</span>'
+      + right + '</div>';
+  }).join('');
+  renderConds();
+}
+
+function renderConds(){
+  var r = R.rules[R.cur];
+  if (!r) return;
+  document.getElementById('rTitle').innerHTML = r.def
+    ? '规则条件　<b style="font-weight:600">' + esc(r.name) + '</b>'
+    : '规则条件　<input id="rName" value="' + esc(r.name) + '" maxlength="12">';
+  document.getElementById('rConds').innerHTML = r.conds.map(function (c, j){
+    return '<div class="cond">'
+      + '<div class="chd"><b>条件' + (j + 1) + '</b><div class="sp"></div>'
+      + '<a class="lnk danger" data-dc="' + j + '">删除</a></div>'
+      + '<div class="cbody">'
+      + '<label>Tag</label><select data-cf="' + j + '">' + fieldOpts(c.field) + '</select>'
+      + '<label>对比条件</label><select data-co="' + j + '">' + opOpts(c.op) + '</select>'
+      + '<label>值（多个英文逗号分割）</label><input data-cv="' + j + '" value="' + esc(c.val) + '" placeholder="如：DR,CR,MG">'
+      + '<label>备注</label><input data-cn="' + j + '" value="' + esc(c.note || '') + '" placeholder="选填">'
+      + '</div></div>';
+  }).join('');
+  if (r.def){
+    [].forEach.call(document.querySelectorAll('#rConds select'), function (s){ s.disabled = true; });
+    [].forEach.call(document.querySelectorAll('#rConds input'), function (s){ s.disabled = true; });
+    [].forEach.call(document.querySelectorAll('#rConds .lnk'), function (a){ a.style.display = 'none'; });
+  }
+}
+
+function openRules(rowId){
+  var row = ROWS.filter(function (x){ return x.id === rowId; })[0];
+  R = { rowId: rowId, rules: clone(row.rules), cur: 0 };
+  document.getElementById('rSub').textContent = row.vendor + ' · ' + row.tool;
+  renderRules();
+  document.getElementById('mkRule').classList.remove('hidden');
+}
+function closeRules(){ document.getElementById('mkRule').classList.add('hidden'); }
+
+function addRule(){
+  R.rules.push({ id: 'r_new_' + R.rules.length + '_' + Date.now(), name: '新规则' + (R.rules.length + 1), def: false,
+                 conds: [{ field: 'modality', op: 'contain', val: '', note: '' }] });
+  R.cur = R.rules.length - 1;
+  renderRules();
+}
+function delRule(i){
+  var r = R.rules[i];
+  if (!r) return;
+  if (r.def){ toast('默认规则不可删除'); return; }
+  R.rules.splice(i, 1);
+  if (R.cur >= R.rules.length) R.cur = R.rules.length - 1;
+  if (R.cur < 0) R.cur = 0;
+  renderRules();
+  toast('已删除规则「' + r.name + '」');
+}
+function addCond(){
+  var r = R.rules[R.cur];
+  if (!r || r.def){ toast('默认规则不可编辑'); return; }
+  r.conds.push({ field: 'modality', op: 'contain', val: '', note: '' });
+  renderConds();
+}
+function saveRules(){
+  var bad = null;
+  R.rules.forEach(function (r){
+    if (r.def) return;
+    r.conds.forEach(function (c, j){
+      if (!String(c.val || '').trim()) bad = r.name + ' 的条件' + (j + 1);
+    });
+  });
+  if (bad){ toast('请填写「' + bad + '」的值'); return; }
+  var row = ROWS.filter(function (x){ return x.id === R.rowId; })[0];
+  row.rules = clone(R.rules);
+  closeRules(); render(); publishShelf();
+  toast('数据要求已保存，共 ' + row.rules.length + ' 条规则');
+}
+
+/* ---------- 绑定 ---------- */
+(function init(){
+  VENDORS.forEach(function (v){ document.getElementById('fVendor').insertAdjacentHTML('beforeend', '<option>' + esc(v) + '</option>'); });
+  PARTS.forEach(function (v){ document.getElementById('fPart').insertAdjacentHTML('beforeend', '<option>' + esc(v) + '</option>'); });
+
+  document.getElementById('btnQuery').onclick = function (){
+    S.vendor = document.getElementById('fVendor').value;
+    S.mod = document.getElementById('fMod').value;
+    S.part = document.getElementById('fPart').value;
+    S.name = document.getElementById('fName').value.trim();
+    S.page = 1; render();
+  };
+  document.getElementById('btnReset').onclick = function (){
+    ['fVendor','fMod','fPart','fName'].forEach(function (id){ document.getElementById(id).value = ''; });
+    S.vendor = S.mod = S.part = S.name = ''; S.page = 1; render();
+  };
+  document.getElementById('btnRefresh').onclick = function (){ render(); toast('已刷新'); };
+  document.getElementById('pg').onclick = function (e){
+    var p = e.target.getAttribute && e.target.getAttribute('data-p');
+    if (p){ S.page = +p; render(); }
+  };
+
+  document.getElementById('tb').onclick = function (e){
+    var t = e.target;
+    var swEl = t.closest ? t.closest('[data-sw]') : null;
+    var sw = swEl ? swEl.getAttribute('data-sw') : null;
+    if (sw){
+      var r = ROWS.filter(function (x){ return x.id === sw; })[0];
+      r.on = !r.on; render();
+      toast('已' + (r.on ? '启用' : '停用') + '「' + r.tool + '」');
+      return;
+    }
+    var ru = t.getAttribute && t.getAttribute('data-rule');
+    if (ru){ openRules(ru); return; }
+    var ed = t.getAttribute && t.getAttribute('data-edit');
+    if (ed){ toast('编辑工具（示意）'); return; }
+    var dl = t.getAttribute && t.getAttribute('data-del');
+    if (dl){
+      var row = ROWS.filter(function (x){ return x.id === dl; })[0];
+      toast('已删除「' + row.tool + '」（示意）');
+    }
+  };
+
+  document.getElementById('rList').onclick = function (e){
+    var t = e.target;
+    var delEl = t.closest ? t.closest('[data-dr]') : null;
+    if (delEl){ e.stopPropagation(); delRule(+delEl.getAttribute('data-dr')); return; }
+    var sel = t.closest ? t.closest('[data-rsel]') : null;
+    if (sel){ R.cur = +sel.getAttribute('data-rsel'); renderRules(); }
+  };
+  document.getElementById('rConds').onclick = function (e){
+    var d = e.target.getAttribute && e.target.getAttribute('data-dc');
+    if (!d) return;
+    var r = R.rules[R.cur];
+    if (r.conds.length <= 1){ toast('至少保留 1 个条件'); return; }
+    r.conds.splice(+d, 1); renderConds();
+  };
+  document.getElementById('mkRule').onchange = function (e){
+    var t = e.target, r = R.rules[R.cur], j;
+    if ((j = t.getAttribute('data-cf')) !== null) r.conds[+j].field = t.value;
+    else if ((j = t.getAttribute('data-co')) !== null) r.conds[+j].op = t.value;
+  };
+  document.getElementById('mkRule').oninput = function (e){
+    var t = e.target, r = R.rules[R.cur], j;
+    if ((j = t.getAttribute('data-cv')) !== null) r.conds[+j].val = t.value;
+    else if ((j = t.getAttribute('data-cn')) !== null) r.conds[+j].note = t.value;
+    else if (t.id === 'rName') r.name = t.value;
+  };
+  document.getElementById('btnAddRule').onclick = addRule;
+  document.getElementById('btnAddCond').onclick = addCond;
+  document.getElementById('btnRuleOk').onclick = saveRules;
+  [].forEach.call(document.querySelectorAll('[data-rx]'), function (x){ x.onclick = closeRules; });
+  document.getElementById('mkRule').onclick = function (e){ if (e.target === this) closeRules(); };
+
+  render();
+  publishShelf();
+})();
+</script>
+</body>
+</html>
+</template>
+
+<script>
+var CACHE = {};
+function pageHtml(key){
+  if (CACHE[key]) return CACHE[key];
+  var tpl = { shelf:'tplShelf', inst:'tplInst' }[key];
+  var html = document.getElementById(tpl).innerHTML;
+  html = html.replace(/<\/html>/i, '') + '<style>.nav{display:none!important}</style>';
+  CACHE[key] = html;
+  return html;
+}
+function showPage(key, name, group){
+  var f = document.getElementById('frame');
+  f.srcdoc = pageHtml(key);
+  document.getElementById('crumb').innerHTML = (group || '实施管理') + ' / <b>' + name + '</b>';
+}
+(function(){
+  var GROUPS = [['miImpl','subImpl'], ['miAi','subAi']];
+  GROUPS.forEach(function (g){
+    document.getElementById(g[0]).onclick = function (){
+      this.classList.toggle('open');
+      document.getElementById(g[1]).classList.toggle('hide');
+    };
+  });
+  [].forEach.call(document.querySelectorAll('.sub .mi'), function (m){
+    m.onclick = function (){
+      [].forEach.call(document.querySelectorAll('.sub .mi'), function (x){ x.classList.remove('on'); });
+      [].forEach.call(document.querySelectorAll('#side > .mi'), function (x){ x.classList.remove('on'); });
+      m.classList.add('on');
+      var sub = m.parentNode;
+      var g = GROUPS.filter(function (x){ return x[1] === sub.id; })[0];
+      if (g){
+        document.getElementById(g[0]).classList.add('on', 'open');
+        sub.classList.remove('hide');
+      }
+      var v = m.getAttribute('data-v');
+      if (v === 'shelf') showPage('shelf', '上架中心', 'AI工具管理');
+      else showPage('inst', '机构规则', '实施管理');
+    };
+  });
+  showPage('inst', '机构规则', '实施管理');
+  /* 预热：先加载一次上架中心，把 SHELF_DATA 发布到 parent，机构规则才判断得出"有没有新数据要求" */
+  var warm = document.createElement('iframe');
+  warm.style.cssText = 'position:absolute;left:-9999px;top:0;width:1200px;height:800px;border:0';
+  warm.srcdoc = pageHtml('shelf');
+  document.body.appendChild(warm);
+})();
+</script>
+</body>
+</html>
