@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV275 -->
+<!-- build: calcQueueV276 -->
 </head>
 <body>
 
@@ -3040,9 +3040,7 @@ function bkRender(){
   var allCk = document.getElementById('bkAll');
   allCk.checked = shown.length > 0 && shown.every(function (o){ return BK.orgs.indexOf(o) >= 0; });
   allCk.indeterminate = !allCk.checked && shown.some(function (o){ return BK.orgs.indexOf(o) >= 0; });
-  var sum = BK.orgs.reduce(function (a, o){ return a + (cnt[o] || 0); }, 0);
-  document.getElementById('bkSel').textContent =
-    '已选 ' + BK.orgs.length + ' 家机构 · 合计 ' + sum + ' 条';
+  document.getElementById('bkSel').textContent = '已选 ' + BK.orgs.length + ' 家机构';
 }
 function openBatch(){
   BK = { orgs: [], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'', page:1, size:10 };
