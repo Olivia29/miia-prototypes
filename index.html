@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV262 -->
+<!-- build: calcQueueV263 -->
 </head>
 <body>
 
@@ -2032,16 +2032,20 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 <div class="mask hidden" id="mkRec">
   <div class="dlg" style="width:min(1080px,92vw);height:72vh">
     <div class="dh"><h3>记录明细</h3><span class="bid" id="rBid"></span><div class="sp"></div><div class="x" data-rx>×</div></div>
-    <div class="dbar">
-      <input id="rStudy" placeholder="检查号"><input id="rPat" placeholder="患者号">
-      <div class="sp"></div><span class="dsel" id="rInfo"></span>
-    </div>
     <div class="dtable"><div class="dtw">
       <table id="rtbl">
-        <thead><tr>
-          <th>患者号</th><th>检查号</th><th>检查时间</th>
-          <th style="width:120px">发起状态</th><th style="width:170px">发起时间</th><th style="width:90px">操作</th>
-        </tr></thead>
+        <thead>
+          <tr>
+            <th>患者号</th><th>检查号</th><th style="width:230px">检查时间</th>
+            <th style="width:130px">发起状态</th><th style="width:230px">发起时间</th>
+          </tr>
+          <tr class="frow">
+            <th></th><th></th>
+            <th><div class="fr2"><input class="fc" type="date" id="rCFrom"><i>~</i><input class="fc" type="date" id="rCTo"></div></th>
+            <th><select class="fc" id="rState"><option value="">全部发起状态</option><option>未发起</option><option>已发起</option><option>发起失败</option></select></th>
+            <th><div class="fr2"><input class="fc" type="date" id="rSFrom"><i>~</i><input class="fc" type="date" id="rSTo"></div></th>
+          </tr>
+        </thead>
         <tbody id="rtb"></tbody>
       </table>
     </div></div>
@@ -2205,7 +2209,7 @@ function rowDot(st){
 var S = { orgs:[], state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
 function bOrgs(b){ return (b.orgs && b.orgs.length) ? b.orgs : [b.org]; }
 var D = { bid:'', orgs:[], state:'', from:'', to:'', page:1, size:10, sel:{} };
-var REC = { org:'', st:'', page:1, size:10, study:'', pat:'' };
+var REC = { org:'', st:'', page:1, size:10, cfrom:'', cto:'', sfrom:'', sto:'' };
 
 function batchList(){
   return PB.batches.filter(function (b){
@@ -2400,8 +2404,12 @@ function recRows(){
   return b.rows.filter(function (r){
     if (rowOrg(b, r) !== REC.org) return false;
     if (REC.st && r.st !== REC.st) return false;
-    if (REC.study && String(r.study).toUpperCase().indexOf(REC.study.toUpperCase()) < 0) return false;
-    if (REC.pat && String(r.pat).toUpperCase().indexOf(REC.pat.toUpperCase()) < 0) return false;
+    var cday = r.time ? String(r.time).slice(0, 10) : '';
+    if (REC.cfrom && (!cday || cday < REC.cfrom)) return false;
+    if (REC.cto && (!cday || cday > REC.cto)) return false;
+    var sday = r.stime ? String(r.stime).slice(0, 10) : '';
+    if (REC.sfrom && (!sday || sday < REC.sfrom)) return false;
+    if (REC.sto && (!sday || sday > REC.sto)) return false;
     return true;
   });
 }
@@ -2413,24 +2421,21 @@ function renderRec(){
   document.getElementById('rBid').textContent = REC.org + (REC.st ? ' \u00b7 ' + REC.st : '');
   var tb = document.getElementById('rtb');
   if (!show.length){
-    tb.innerHTML = '<tr><td colspan="6"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
+    tb.innerHTML = '<tr><td colspan="5"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
   } else {
     tb.innerHTML = show.map(function (r){
-      var act = (r.st === '\u5df2\u53d1\u8d77') ? '\u2014'
-        : '<a class="lnk" data-rsend="' + r.id + '">' + (r.st === '\u53d1\u8d77\u5931\u8d25' ? '\u91cd\u8bd5' : '\u53d1\u8d77') + '</a>';
       return '<tr><td>' + esc(r.pat) + '</td><td>' + esc(r.study) + '</td>'
         + '<td>' + esc(r.time) + '</td><td>' + rowDot(r.st) + '</td>'
-        + '<td>' + (r.stime || '\u2014') + '</td><td>' + act + '</td></tr>';
+        + '<td>' + (r.stime || '\u2014') + '</td></tr>';
     }).join('');
   }
   document.getElementById('rPg').innerHTML = pgHtml(REC.page, maxP, 'data-rp', rows.length);
-  var ri = document.getElementById('rInfo');
-  if (ri) ri.textContent = '共 ' + rows.length + ' 条';
 }
 function openRec(org, st){
-  REC = { org: org, st: st, page: 1, size: 10, study: '', pat: '' };
-  var e1 = document.getElementById('rStudy'), e2 = document.getElementById('rPat');
-  if (e1) e1.value = ''; if (e2) e2.value = '';
+  REC = { org: org, st: st, page: 1, size: 10, cfrom: '', cto: '', sfrom: '', sto: '' };
+  ['rState','rCFrom','rCTo','rSFrom','rSTo'].forEach(function (id){
+    var e = document.getElementById(id); if (e) e.value = '';
+  });
   renderRec();
   document.getElementById('mkRec').classList.remove('hidden');
 }
@@ -2607,15 +2612,18 @@ window.PB = PB;
     toast('已执行：' + Object.keys(orgN).length + ' 家机构，发起 ' + n + ' 条');
   };
 
-  /* 记录级：检查号 / 患者号 即时筛选 */
-  var rtimer = null;
+  /* 记录级：表头筛选（检查时间 / 发起状态 / 发起时间）即时生效 */
   function rApply(){
-    REC.study = document.getElementById('rStudy').value.trim();
-    REC.pat = document.getElementById('rPat').value.trim();
+    REC.st     = document.getElementById('rState').value;
+    REC.cfrom  = document.getElementById('rCFrom').value;
+    REC.cto    = document.getElementById('rCTo').value;
+    REC.sfrom  = document.getElementById('rSFrom').value;
+    REC.sto    = document.getElementById('rSTo').value;
     REC.page = 1; renderRec();
   }
-  document.getElementById('rStudy').oninput = function (){ clearTimeout(rtimer); rtimer = setTimeout(rApply, 220); };
-  document.getElementById('rPat').oninput   = function (){ clearTimeout(rtimer); rtimer = setTimeout(rApply, 220); };
+  ['rState','rCFrom','rCTo','rSFrom','rSTo'].forEach(function (id){
+    var e = document.getElementById(id); if (e) e.onchange = rApply;
+  });
   document.getElementById('dOrgBox').onclick = function (e){
     e.stopPropagation();
     document.getElementById('dOrgPanel').classList.toggle('hidden');
@@ -2652,13 +2660,7 @@ window.PB = PB;
     var p = e.target.getAttribute && e.target.getAttribute('data-p');
     if (p){ D.page = +p; renderDetail(); }
   };
-  document.getElementById('rtb').onclick = function (e){
-    var s2 = e.target.getAttribute && e.target.getAttribute('data-rsend');
-    if (!s2) return;
-    var n = sendRows([s2]);
-    renderRec(); renderDetail(); renderBatch();
-    toast('已发起 ' + n + ' 条');
-  };
+  /* 记录级不再提供单条发起（操作列已删除），批量发起统一在机构层执行 */
   document.getElementById('rPg').onclick = function (e){
     var p = e.target.getAttribute && e.target.getAttribute('data-rp');
     if (p){ REC.page = +p; renderRec(); }
