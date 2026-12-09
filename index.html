@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV267 -->
+<!-- build: calcQueueV268 -->
 </head>
 <body>
 
@@ -1946,7 +1946,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 #cSum .snum{text-align:right;font-variant-numeric:tabular-nums}
 #cSum .stot td{background:#FAFBFC;font-weight:600}
 /* ===== 批量机构补发 ===== */
-.bk{width:min(860px,94vw);height:min(620px,84vh);background:#fff;border-radius:8px;display:flex;flex-direction:column;
+.bk{width:min(1060px,95vw);height:min(640px,86vh);background:#fff;border-radius:8px;display:flex;flex-direction:column;
   box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden}
 .bkh{display:flex;align-items:center;padding:16px 20px 14px;border-bottom:1px solid #EEF1F5}
 .bkh h3{font-size:15px;font-weight:600;color:#1D2129}
@@ -1954,7 +1954,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 .bkh .x{margin-left:auto;width:24px;height:24px;line-height:22px;text-align:center;border-radius:4px;color:#909399;
   cursor:pointer;font-size:16px}
 .bkh .x:hover{background:#F5F7FA;color:#606266}
-.bkbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid #F2F4F7;background:#FAFBFC}
+.bkbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid #F2F4F7;background:#FAFBFC}
 .bkbar input{width:240px;height:30px;border:1px solid #D9DDE3;border-radius:4px;padding:0 9px;font-size:12.5px;
   color:#1D2129;outline:none;font-family:inherit;background:#fff}
 .bkbar input:focus,.bkbar select:focus{border-color:#2F6BFF;box-shadow:0 0 0 2px rgba(47,107,255,.10)}
@@ -2113,6 +2113,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
         <tbody id="bkTb"></tbody>
       </table>
     </div>
+    <div class="pg" id="bkPg"></div>
     <div class="bkf">
       <span class="sel" id="bkSel">已选 0 家机构 · 合计 0 条</span>
       <span class="sp"></span>
@@ -2333,17 +2334,7 @@ function renderBatch(){
     }).join('');
   }
 
-  var p = '<button class="p" data-p="' + (S.page - 1) + '"' + (S.page <= 1 ? ' disabled' : '') + '>‹</button>';
-  var nums = [];
-  for (var n = 1; n <= maxP; n++) if (n <= 3 || n === maxP || Math.abs(n - S.page) <= 1) nums.push(n);
-  var last = 0;
-  nums.forEach(function (n){
-    if (last && n - last > 1) p += '<span class="gap">…</span>';
-    p += '<button class="p' + (n === S.page ? ' on' : '') + '" data-p="' + n + '">' + n + '</button>';
-    last = n;
-  });
-  p += '<button class="p" data-p="' + (S.page + 1) + '"' + (S.page >= maxP ? ' disabled' : '') + '>›</button>';
-  document.getElementById('pg').innerHTML = '<span>共 <b>' + list.length + '</b> 个批次</span><span class="sp"></span>' + p;
+  document.getElementById('pg').innerHTML = pgFull('data-p', S.page, maxP, list.length, S.size, '\u4e2a\u6279\u6b21');
   syncPB();
 }
 
@@ -2409,8 +2400,8 @@ function pgHtml(cur, maxP, attr, total){
 }
 
 /* 完整分页：共 N 条 · ‹ 页码 › · 每页条数 · 前往 N 页 */
-function pgFull(attr, cur, maxP, total, size){
-  var p = '<span>\u5171 ' + total + ' \u6761</span><span class="sp"></span>'
+function pgFull(attr, cur, maxP, total, size, unit){
+  var p = '<span>\u5171 ' + total + ' ' + (unit || '\u6761') + '</span><span class="sp"></span>'
     + '<button class="p" ' + attr + '="' + (cur - 1) + '"' + (cur <= 1 ? ' disabled' : '') + '>\u2039</button>';
   var nums = [], last = 0;
   for (var n = 1; n <= maxP; n++){
@@ -2480,7 +2471,7 @@ function renderDetail(){
         + '<td><a class="lnk" data-grp="' + esc(k) + '">\u67e5\u770b\u660e\u7ec6</a></td></tr>';
     }).join('');
   }
-  document.getElementById('dPg').innerHTML = pgHtml(D.page, maxP, 'data-p', groups.length);
+  document.getElementById('dPg').innerHTML = pgFull('data-p', D.page, maxP, groups.length, D.size, '\u6761');
 
   /* 表头全选 + 已选提示 + 执行按钮状态 */
   var allCk = document.getElementById('dAll');
@@ -2689,6 +2680,19 @@ window.PB = PB;
     var p = e.target.getAttribute && e.target.getAttribute('data-p');
     if (p){ S.page = +p; renderBatch(); }
   };
+  document.getElementById('pg').onchange = function (e){
+    var sz = e.target.getAttribute && e.target.getAttribute('data-psz');
+    if (sz){ S.size = +e.target.value; S.page = 1; renderBatch(); }
+  };
+  document.getElementById('pg').onkeydown = function (e){
+    var jm = e.target.getAttribute && e.target.getAttribute('data-pjm');
+    if (!jm || e.key !== 'Enter') return;
+    var v = parseInt(e.target.value, 10);
+    var mp = Math.max(1, Math.ceil(batchList().length / S.size));
+    if (isNaN(v) || v < 1) v = 1;
+    if (v > mp) v = mp;
+    S.page = v; renderBatch();
+  };
 
   function dApply(){ D.page = 1; renderDetail(); }
   document.getElementById('dState').onchange = function (){
@@ -2777,6 +2781,19 @@ window.PB = PB;
   document.getElementById('dPg').onclick = function (e){
     var p = e.target.getAttribute && e.target.getAttribute('data-p');
     if (p){ D.page = +p; renderDetail(); }
+  };
+  document.getElementById('dPg').onchange = function (e){
+    var sz = e.target.getAttribute && e.target.getAttribute('data-psz');
+    if (sz){ D.size = +e.target.value; D.page = 1; renderDetail(); }
+  };
+  document.getElementById('dPg').onkeydown = function (e){
+    var jm = e.target.getAttribute && e.target.getAttribute('data-pjm');
+    if (!jm || e.key !== 'Enter') return;
+    var v = parseInt(e.target.value, 10);
+    var mp = Math.max(1, Math.ceil(detailGroups().length / D.size));
+    if (isNaN(v) || v < 1) v = 1;
+    if (v > mp) v = mp;
+    D.page = v; renderDetail();
   };
   /* 记录级不再提供单条发起（操作列已删除），批量发起统一在机构层执行 */
   document.getElementById('rPg').onclick = function (e){
@@ -2939,7 +2956,7 @@ function clRender(){
 }
 
 /* ============ 批量机构补发 ============ */
-var BK = { orgs:[], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'' };
+var BK = { orgs:[], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'', page:1, size:10 };
 /* 当前筛选范围内的云数据 */
 function bkRows(){
   return CROWS.filter(function (r){
@@ -2962,8 +2979,12 @@ function bkRender(){
   var cnt = bkCounts(), all = Object.keys(cnt).sort();
   var shown = all.filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
   document.getElementById('bkCount').textContent = '共 ' + all.length + ' 家机构';
-  document.getElementById('bkTb').innerHTML = shown.length
-    ? shown.map(function (o){
+  var maxP = Math.max(1, Math.ceil(shown.length / BK.size));
+  if (BK.page > maxP) BK.page = maxP;
+  var pageOrgs = shown.slice((BK.page - 1) * BK.size, BK.page * BK.size);
+  document.getElementById('bkPg').innerHTML = pgFull('data-bp', BK.page, maxP, shown.length, BK.size, '\u5bb6\u673a\u6784');
+  document.getElementById('bkTb').innerHTML = pageOrgs.length
+    ? pageOrgs.map(function (o){
         var on = BK.orgs.indexOf(o) >= 0;
         return '<tr class="' + (on ? 'on' : '') + '">'
           + '<td><input type="checkbox" data-bk="' + esc(o) + '"' + (on ? ' checked' : '') + '></td>'
@@ -2978,7 +2999,7 @@ function bkRender(){
     '已选 ' + BK.orgs.length + ' 家机构 · 合计 ' + sum + ' 条';
 }
 function openBatch(){
-  BK = { orgs: [], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'' };
+  BK = { orgs: [], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'', page:1, size:10 };
   document.getElementById('bkQ').value = '';
   document.getElementById('bkDev').value = '';
   ['bkCFrom','bkCTo','bkUFrom','bkUTo'].forEach(function (id){ document.getElementById(id).value = ''; });
@@ -3090,12 +3111,32 @@ function cloudConfirm(){
     /* 条件变化后，已选机构中不再有数据的自动剔除 */
     var cnt = bkCounts();
     BK.orgs = BK.orgs.filter(function (o){ return cnt[o] > 0; });
+    BK.page = 1;
     bkRender();
   }
   document.getElementById('bkDev').onchange = bkApply;
   ['bkCFrom','bkCTo','bkUFrom','bkUTo'].forEach(function (id){
     document.getElementById(id).onchange = bkApply;
   });
+  document.getElementById('bkPg').onclick = function (e){
+    var p = e.target.getAttribute && e.target.getAttribute('data-bp');
+    if (p){ BK.page = +p; bkRender(); }
+  };
+  document.getElementById('bkPg').onchange = function (e){
+    var sz = e.target.getAttribute && e.target.getAttribute('data-psz');
+    if (sz){ BK.size = +e.target.value; BK.page = 1; bkRender(); }
+  };
+  document.getElementById('bkPg').onkeydown = function (e){
+    var jm = e.target.getAttribute && e.target.getAttribute('data-pjm');
+    if (!jm || e.key !== 'Enter') return;
+    var v = parseInt(e.target.value, 10);
+    var cnt = bkCounts();
+    var shown = Object.keys(cnt).sort().filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
+    var mp = Math.max(1, Math.ceil(shown.length / BK.size));
+    if (isNaN(v) || v < 1) v = 1;
+    if (v > mp) v = mp;
+    BK.page = v; bkRender();
+  };
   document.getElementById('bkOk').onclick = bkSubmit;
   [].forEach.call(document.querySelectorAll('[data-bx]'), function (x){ x.onclick = closeBatch; });
   document.getElementById('mkBatch').onclick = function (e){ if (e.target === this) closeBatch(); };
