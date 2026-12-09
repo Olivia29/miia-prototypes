@@ -495,7 +495,8 @@ function renderConds(){
 
 function openRules(rowId){
   var row = ROWS.filter(function (x){ return x.id === rowId; })[0];
-  R = { rowId: rowId, rules: clone(row.rules), cur: 0 };
+  if (!row){ toast('未找到该行数据'); return; }
+  R = { rowId: rowId, item: row.item, rules: clone(row.rules), cur: 0 };
   document.getElementById('rSub').textContent = row.org + ' · ' + row.item;
   document.getElementById('uidInput').value = '';
   renderRules();
@@ -505,10 +506,11 @@ function openRules(rowId){
 function closeRules(){ document.getElementById('mkRule').classList.add('hidden'); }
 
 function pendingFromShelf(row){
-  var l = latestFor(row.item);
+  var item = (row && row.item) || R.item || '';
+  var l = item ? latestFor(item) : null;
   if (!l) return null;
   /* 弹窗内以正在编辑的 R.rules 为准，删掉/改名后提示条要跟着变 */
-  var local = (window.R && R.rowId === row.id && R.rules && R.rules.length) ? R.rules : (row.rules || []);
+  var local = (window.R && R.rowId && R.rules && R.rules.length) ? R.rules : ((row && row.rules) || []);
   var have = {}; local.forEach(function(r){ have[r.name] = true; });
   var miss = l.rules.filter(function(r){ return !have[r.name]; });
   return { l: l, miss: miss };
@@ -524,7 +526,7 @@ function refreshSyncTip(row){
 }
 
 function doSync(){
-  var row = ROWS.filter(function (x){ return x.id === R.rowId; })[0];
+  var row = ROWS.filter(function (x){ return x.id === R.rowId; })[0] || null;
   var p = pendingFromShelf(row);
   if (!p){ toast('未获取到上架中心数据要求，请先到「AI工具管理 / 上架中心」查看一次'); return; }
   if (!p.miss.length){
@@ -569,6 +571,7 @@ function addCond(){
 }
 function saveRules(){
   var row = ROWS.filter(function (x){ return x.id === R.rowId; })[0];
+  if (!row){ toast('未找到对应机构规则行，请重新打开'); closeRules(); return; }
   row.rules = clone(R.rules);
   row.matched = true;
   row.updated = fstamp(new Date());
