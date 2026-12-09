@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV272 -->
+<!-- build: calcQueueV273 -->
 </head>
 <body>
 
@@ -2463,6 +2463,10 @@ function renderDetail(){
     + '<span style="margin-left:auto">' + stateDot(st.state) + '</span>';
 
   dOrgRender();
+
+  /* 单机构批次不显示「执行全部机构」 */
+  var orgAll = uniq(b.rows.map(function (r){ return rowOrg(b, r); }));
+  document.getElementById('dAllRun').style.display = (orgAll.length > 1) ? '' : 'none';
 
   var groups = detailGroups();
   var maxP = Math.max(1, Math.ceil(groups.length / D.size));
