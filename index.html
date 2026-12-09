@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV261 -->
+<!-- build: calcQueueV262 -->
 </head>
 <body>
 
@@ -1824,6 +1824,16 @@ td.cc,th.cc{width:44px;text-align:center}
 .dbar .sp{flex:1}
 .dtable{flex:1;min-height:0;display:flex;padding:0 16px}
 .dtw{flex:1;min-height:0;overflow:auto;border:1px solid #EBEEF5;border-radius:4px}
+#dtbl,#rtbl{width:100%;border-collapse:separate;border-spacing:0}
+#dtbl th,#dtbl td,#rtbl th,#rtbl td{padding:9px 10px;font-size:12.5px;color:#303133;text-align:left;white-space:nowrap;border-bottom:1px solid #F0F0F0}
+#dtbl thead tr:first-child th,#rtbl thead th{background:#FAFAFA;color:#606266;font-weight:500}
+#dtbl tbody tr:hover,#rtbl tbody tr:hover{background:#FAFBFF}
+#dtbl .num,#rtbl .num{text-align:right}
+#dtbl .ckc{width:40px;text-align:center}
+#dtbl .ckc input,.dsel input{margin:0}
+.dsel{font-size:12.5px;color:#595959}
+.df .sp{flex:1}
+.dbar .dsel{margin-left:auto}
 .dpager{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:12.5px;color:#8C8C8C;flex:0 0 auto}
 .dpager .sp{flex:1}
 .df{display:flex;justify-content:flex-end;gap:8px;padding:11px 16px;border-top:1px solid #F0F0F0;flex:0 0 auto}
@@ -1983,40 +1993,49 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
   <div class="dlg">
     <div class="dh"><h3>补发明细</h3><span class="bid" id="dBid"></span><div class="sp"></div><div class="x" data-dx>×</div></div>
     <div class="dsum" id="dSum"></div>
-    <div class="dbar">
-      <div class="mselect dorg" id="dOrgWrap">
-        <div class="msBox" id="dOrgBox"><span class="msTxt" id="dOrgTxt">全部机构</span><i>▾</i></div>
-        <div class="msPanel hidden" id="dOrgPanel">
-          <label class="msAll"><input type="checkbox" id="dOrgAll"><span>全选</span></label>
-          <div class="msList" id="dOrgList"></div>
-        </div>
-      </div>
-      <select id="dState"><option value="">全部发起状态</option><option>未发起</option><option>已发起</option><option>发起失败</option></select>
-      <input id="dStudy" placeholder="检查号">
-      <input id="dPat" placeholder="患者号">
-      <button class="btn" id="dQuery">查询</button>
-      <button class="btn" id="dReset">重置</button>
-      <div class="sp"></div>
-      <button class="btn pri" id="dSend">执行</button>
-    </div>
     <div class="dtable"><div class="dtw">
       <table id="dtbl">
-        <thead><tr>
-          <th>机构</th><th class="num" style="width:110px">发起条数</th>
-          <th style="width:120px">发起状态</th><th style="width:170px">发起时间</th>
-          <th style="width:110px">操作</th>
-        </tr></thead>
+        <thead>
+          <tr>
+            <th class="ckc"><input type="checkbox" id="dAll"></th>
+            <th>机构</th>
+            <th class="num" style="width:110px">发起条数</th>
+            <th style="width:130px">发起状态</th>
+            <th style="width:220px">发起时间</th>
+            <th style="width:110px">操作</th>
+          </tr>
+          <tr class="frow">
+            <th></th>
+            <th>
+              <div class="morg" id="dOrgWrap">
+                <div class="morgBox" id="dOrgBox"><span id="dOrgTxt">全部机构</span><i>▾</i></div>
+                <div class="morgPanel hidden" id="dOrgPanel">
+                  <label class="morgAll"><input type="checkbox" id="dOrgAll"><span>全选</span></label>
+                  <div class="morgList" id="dOrgList"></div>
+                </div>
+              </div>
+            </th>
+            <th></th>
+            <th><select class="fc" id="dState"><option value="">全部发起状态</option><option>未发起</option><option>已发起</option><option>发起失败</option></select></th>
+            <th><div class="fr2"><input class="fc" type="date" id="dFrom"><i>~</i><input class="fc" type="date" id="dTo"></div></th>
+            <th></th>
+          </tr>
+        </thead>
         <tbody id="dtb"></tbody>
       </table>
     </div></div>
     <div class="pg" id="dPg"></div>
-    <div class="df"><button class="btn" data-dx>关闭</button></div>
+    <div class="df"><span class="dsel" id="dSelTxt">未选择机构</span><span class="sp"></span><button class="btn" data-dx>关闭</button><button class="btn pri" id="dSend">执行</button></div>
   </div>
 </div>
 
 <div class="mask hidden" id="mkRec">
   <div class="dlg" style="width:min(1080px,92vw);height:72vh">
     <div class="dh"><h3>记录明细</h3><span class="bid" id="rBid"></span><div class="sp"></div><div class="x" data-rx>×</div></div>
+    <div class="dbar">
+      <input id="rStudy" placeholder="检查号"><input id="rPat" placeholder="患者号">
+      <div class="sp"></div><span class="dsel" id="rInfo"></span>
+    </div>
     <div class="dtable"><div class="dtw">
       <table id="rtbl">
         <thead><tr>
@@ -2185,8 +2204,8 @@ function rowDot(st){
 /* ---------- 批次列表 ---------- */
 var S = { orgs:[], state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
 function bOrgs(b){ return (b.orgs && b.orgs.length) ? b.orgs : [b.org]; }
-var D = { bid:'', orgs:[], state:'', study:'', pat:'', page:1, size:10 };
-var REC = { org:'', st:'', page:1, size:10 };
+var D = { bid:'', orgs:[], state:'', from:'', to:'', page:1, size:10, sel:{} };
+var REC = { org:'', st:'', page:1, size:10, study:'', pat:'' };
 
 function batchList(){
   return PB.batches.filter(function (b){
@@ -2260,10 +2279,28 @@ function detailRows(){
     var og = rowOrg(b, r);
     if (D.orgs.length && D.orgs.indexOf(og) < 0) return false;
     if (D.state && r.st !== D.state) return false;
-    if (D.study && String(r.study).toUpperCase().indexOf(D.study.toUpperCase()) < 0) return false;
-    if (D.pat && String(r.pat).toUpperCase().indexOf(D.pat.toUpperCase()) < 0) return false;
+    var day = r.stime ? r.stime.slice(0, 10) : '';
+    if (D.from && (!day || day < D.from)) return false;
+    if (D.to && (!day || day > D.to)) return false;
     return true;
   });
+}
+
+function gkey(g){ return g.org + '||' + g.st; }
+function selKeys(){
+  return Object.keys(D.sel).filter(function (k){ return D.sel[k]; });
+}
+/* 选中机构（按 机构||状态 组）下待发起的记录 id */
+function selPendingIds(){
+  var b = curBatch(), ids = [];
+  if (!b) return ids;
+  selKeys().forEach(function (k){
+    var p = k.split('||'), og = p[0], st = p[1];
+    b.rows.forEach(function (r){
+      if (rowOrg(b, r) === og && r.st === st && r.st !== '已发起') ids.push(r.id);
+    });
+  });
+  return ids;
 }
 
 function detailGroups(){
@@ -2328,14 +2365,33 @@ function renderDetail(){
     tb.innerHTML = '<tr><td colspan="5"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
   } else {
     tb.innerHTML = show.map(function (g){
-      return '<tr><td>' + esc(g.org) + '</td>'
+      var k = gkey(g);
+      return '<tr><td class="ckc"><input type="checkbox" data-gck="' + esc(k) + '"' + (D.sel[k] ? ' checked' : '') + '></td>'
+        + '<td>' + esc(g.org) + '</td>'
         + '<td class="num">' + g.n + '</td>'
         + '<td>' + rowDot(g.st) + '</td>'
         + '<td>' + (g.last || '\u2014') + '</td>'
-        + '<td><a class="lnk" data-grp="' + esc(g.org) + '||' + esc(g.st) + '">\u67e5\u770b\u660e\u7ec6</a></td></tr>';
+        + '<td><a class="lnk" data-grp="' + esc(k) + '">\u67e5\u770b\u660e\u7ec6</a></td></tr>';
     }).join('');
   }
   document.getElementById('dPg').innerHTML = pgHtml(D.page, maxP, 'data-p', groups.length);
+
+  /* 表头全选 + 已选提示 + 执行按钮状态 */
+  var allCk = document.getElementById('dAll');
+  allCk.checked = groups.length > 0 && groups.every(function (g){ return D.sel[gkey(g)]; });
+  allCk.indeterminate = !allCk.checked && groups.some(function (g){ return D.sel[gkey(g)]; });
+
+  var keys = selKeys(), orgSet = {}, pend = 0;
+  groups.forEach(function (g){
+    if (!D.sel[gkey(g)]) return;
+    orgSet[g.org] = 1;
+    if (g.st !== '\u5df2\u53d1\u8d77') pend += g.n;
+  });
+  var orgN = Object.keys(orgSet).length;
+  document.getElementById('dSelTxt').textContent = keys.length
+    ? ('已选 ' + orgN + ' 家机构 · 待发起 ' + pend + ' 条')
+    : '未选择机构';
+  document.getElementById('dSend').disabled = keys.length === 0 || pend === 0;
 }
 
 function recRows(){
@@ -2344,8 +2400,8 @@ function recRows(){
   return b.rows.filter(function (r){
     if (rowOrg(b, r) !== REC.org) return false;
     if (REC.st && r.st !== REC.st) return false;
-    if (D.study && String(r.study).toUpperCase().indexOf(D.study.toUpperCase()) < 0) return false;
-    if (D.pat && String(r.pat).toUpperCase().indexOf(D.pat.toUpperCase()) < 0) return false;
+    if (REC.study && String(r.study).toUpperCase().indexOf(REC.study.toUpperCase()) < 0) return false;
+    if (REC.pat && String(r.pat).toUpperCase().indexOf(REC.pat.toUpperCase()) < 0) return false;
     return true;
   });
 }
@@ -2368,19 +2424,23 @@ function renderRec(){
     }).join('');
   }
   document.getElementById('rPg').innerHTML = pgHtml(REC.page, maxP, 'data-rp', rows.length);
+  var ri = document.getElementById('rInfo');
+  if (ri) ri.textContent = '共 ' + rows.length + ' 条';
 }
 function openRec(org, st){
-  REC = { org: org, st: st, page: 1, size: 10 };
+  REC = { org: org, st: st, page: 1, size: 10, study: '', pat: '' };
+  var e1 = document.getElementById('rStudy'), e2 = document.getElementById('rPat');
+  if (e1) e1.value = ''; if (e2) e2.value = '';
   renderRec();
   document.getElementById('mkRec').classList.remove('hidden');
 }
 function closeRec(){ document.getElementById('mkRec').classList.add('hidden'); }
 
 function openDetail(id){
-  D = { bid: id, orgs:[], state:'', study:'', pat:'', page:1, size:10 };
+  D = { bid: id, orgs:[], state:'', from:'', to:'', page:1, size:10, sel:{} };
   document.getElementById('dState').value = '';
-  document.getElementById('dStudy').value = '';
-  document.getElementById('dPat').value = '';
+  document.getElementById('dFrom').value = '';
+  document.getElementById('dTo').value = '';
   document.getElementById('dOrgPanel').classList.add('hidden');
   renderDetail();
   document.getElementById('mkDetail').classList.remove('hidden');
@@ -2516,39 +2576,46 @@ window.PB = PB;
     if (p){ S.page = +p; renderBatch(); }
   };
 
-  document.getElementById('dQuery').onclick = function (){
-    D.state = document.getElementById('dState').value;
-    D.study = document.getElementById('dStudy').value.trim();
-    D.pat = document.getElementById('dPat').value.trim();
-    D.page = 1; D.sel = {}; renderDetail();
-  };
-  document.getElementById('dReset').onclick = function (){
-    document.getElementById('dState').value = '';
-    document.getElementById('dStudy').value = '';
-    document.getElementById('dPat').value = '';
-    D.state = D.study = D.pat = ''; D.page = 1; D.sel = {}; renderDetail();
-  };
+  function dApply(){ D.page = 1; renderDetail(); }
   document.getElementById('dState').onchange = function (){
-    D.state = this.value; D.page = 1; renderDetail();
+    D.state = this.value; dApply();
   };
-  document.getElementById('dQuery').onclick = function (){
-    D.study = document.getElementById('dStudy').value.trim();
-    D.pat = document.getElementById('dPat').value.trim();
-    D.page = 1; renderDetail();
-  };
-  document.getElementById('dReset').onclick = function (){
-    D.orgs = []; D.state = ''; D.study = ''; D.pat = ''; D.page = 1;
-    document.getElementById('dState').value = '';
-    document.getElementById('dStudy').value = '';
-    document.getElementById('dPat').value = '';
+  document.getElementById('dFrom').onchange = function (){ D.from = this.value; dApply(); };
+  document.getElementById('dTo').onchange   = function (){ D.to   = this.value; dApply(); };
+
+  /* 表头全选 */
+  document.getElementById('dAll').onchange = function (){
+    var on = this.checked;
+    detailGroups().forEach(function (g){ D.sel[gkey(g)] = on; });
     renderDetail();
   };
+  /* 行复选框 */
+  document.getElementById('dtb').onchange = function (e){
+    var k = e.target && e.target.getAttribute && e.target.getAttribute('data-gck');
+    if (!k) return;
+    D.sel[k] = !!e.target.checked;
+    renderDetail();
+  };
+  /* 执行：对勾选的机构批量发起 */
   document.getElementById('dSend').onclick = function (){
-    var ids = detailRows().filter(function (r){ return r.st !== '已发起'; }).map(function (r){ return r.id; });
+    var ids = selPendingIds();
+    if (!ids.length){ toast('请先勾选机构'); return; }
+    var orgN = {};
+    selKeys().forEach(function (k){ orgN[k.split('||')[0]] = 1; });
     var n = sendRows(ids);
     renderDetail(); renderBatch();
-    toast(n ? ('已执行：发起 ' + n + ' 条') : '当前范围内没有待发起的记录');
+    toast('已执行：' + Object.keys(orgN).length + ' 家机构，发起 ' + n + ' 条');
   };
+
+  /* 记录级：检查号 / 患者号 即时筛选 */
+  var rtimer = null;
+  function rApply(){
+    REC.study = document.getElementById('rStudy').value.trim();
+    REC.pat = document.getElementById('rPat').value.trim();
+    REC.page = 1; renderRec();
+  }
+  document.getElementById('rStudy').oninput = function (){ clearTimeout(rtimer); rtimer = setTimeout(rApply, 220); };
+  document.getElementById('rPat').oninput   = function (){ clearTimeout(rtimer); rtimer = setTimeout(rApply, 220); };
   document.getElementById('dOrgBox').onclick = function (e){
     e.stopPropagation();
     document.getElementById('dOrgPanel').classList.toggle('hidden');
