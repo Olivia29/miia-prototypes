@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV265 -->
+<!-- build: calcQueueV266 -->
 </head>
 <body>
 
@@ -1945,6 +1945,31 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 #cSum tr:last-child td{border-bottom:0}
 #cSum .snum{text-align:right;font-variant-numeric:tabular-nums}
 #cSum .stot td{background:#FAFBFC;font-weight:600}
+/* ===== 批量机构补发 ===== */
+.bk{width:min(860px,94vw);height:min(620px,84vh);background:#fff;border-radius:8px;display:flex;flex-direction:column;
+  box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden}
+.bkh{display:flex;align-items:center;padding:16px 20px 14px;border-bottom:1px solid #EEF1F5}
+.bkh h3{font-size:15px;font-weight:600;color:#1D2129}
+.bkh .sub{margin-left:10px;font-size:12px;color:#8C8C8C}
+.bkh .x{margin-left:auto;width:24px;height:24px;line-height:22px;text-align:center;border-radius:4px;color:#909399;
+  cursor:pointer;font-size:16px}
+.bkh .x:hover{background:#F5F7FA;color:#606266}
+.bkbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid #F2F4F7;background:#FAFBFC}
+.bkbar input{width:240px;height:30px;border:1px solid #D9DDE3;border-radius:4px;padding:0 9px;font-size:12.5px;
+  color:#1D2129;outline:none;font-family:inherit;background:#fff}
+.bkbar input:focus{border-color:#2F6BFF;box-shadow:0 0 0 2px rgba(47,107,255,.10)}
+.bkt{flex:1;min-height:0;overflow:auto;padding:0 20px}
+.bkt table{width:100%;border-collapse:separate;border-spacing:0}
+.bkt th{position:sticky;top:0;z-index:1;background:#fff;padding:10px 8px;font-size:12px;font-weight:500;color:#8C8C8C;
+  text-align:left;border-bottom:1px solid #F0F2F5}
+.bkt td{padding:11px 8px;font-size:13px;color:#1D2129;border-bottom:1px solid #F5F7FA}
+.bkt tr:hover td{background:#F8FAFF}
+.bkt tr.on td{background:#F2F7FF}
+.bkt .num{text-align:right;font-variant-numeric:tabular-nums;color:#4B5563}
+.bkt td input{margin:0}
+.bkf{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid #EEF1F5;background:#fff}
+.bkf .sel{font-size:12.5px;color:#595959}
+.bkf .sp{flex:1}
 .cnote{margin:0 0 10px;padding:8px 12px;background:#F7F9FC;border:1px solid #E8EEF7;border-radius:6px;font-size:12.5px;color:#4B5563}
 </style>
 </head>
@@ -2060,6 +2085,31 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
     </div></div>
     <div class="pg" id="rPg"></div>
     <div class="df"><button class="btn" data-rx>关闭</button></div>
+  </div>
+</div>
+
+<div class="mask hidden" id="mkBatch">
+  <div class="bk">
+    <div class="bkh"><h3>批量机构补发</h3><span class="sub" id="bkCount"></span><div class="x" data-bx>×</div></div>
+    <div class="bkbar">
+      <input id="bkQ" placeholder="搜索机构名称" autocomplete="off">
+    </div>
+    <div class="bkt">
+      <table>
+        <thead><tr>
+          <th style="width:38px"><input type="checkbox" id="bkAll"></th>
+          <th>机构名称</th>
+          <th class="num" style="width:150px">可导入条数</th>
+        </tr></thead>
+        <tbody id="bkTb"></tbody>
+      </table>
+    </div>
+    <div class="bkf">
+      <span class="sel" id="bkSel">已选 0 家机构 · 合计 0 条</span>
+      <span class="sp"></span>
+      <button class="btn" data-bx>取消</button>
+      <button class="btn pri" id="bkOk">发起补发</button>
+    </div>
   </div>
 </div>
 
@@ -2879,6 +2929,51 @@ function clRender(){
   ck.indeterminate = pageRows.some(function (r){ return CL.sel[r.id]; }) && !ck.checked;
 }
 
+/* ============ 批量机构补发 ============ */
+var BK = { orgs:[], q:'' };
+function bkCounts(){
+  var m = {};
+  CROWS.forEach(function (r){ m[r.org] = (m[r.org] || 0) + 1; });
+  return m;
+}
+function bkRender(){
+  var cnt = bkCounts(), all = Object.keys(cnt).sort();
+  var shown = all.filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
+  document.getElementById('bkCount').textContent = '共 ' + all.length + ' 家机构';
+  document.getElementById('bkTb').innerHTML = shown.length
+    ? shown.map(function (o){
+        var on = BK.orgs.indexOf(o) >= 0;
+        return '<tr class="' + (on ? 'on' : '') + '">'
+          + '<td><input type="checkbox" data-bk="' + esc(o) + '"' + (on ? ' checked' : '') + '></td>'
+          + '<td>' + esc(o) + '</td><td class="num">' + cnt[o] + '</td></tr>';
+      }).join('')
+    : '<tr><td colspan="3"><div class="none" style="padding:26px 0">没有匹配的机构</div></td></tr>';
+  var allCk = document.getElementById('bkAll');
+  allCk.checked = shown.length > 0 && shown.every(function (o){ return BK.orgs.indexOf(o) >= 0; });
+  allCk.indeterminate = !allCk.checked && shown.some(function (o){ return BK.orgs.indexOf(o) >= 0; });
+  var sum = BK.orgs.reduce(function (a, o){ return a + (cnt[o] || 0); }, 0);
+  document.getElementById('bkSel').textContent =
+    '已选 ' + BK.orgs.length + ' 家机构 · 合计 ' + sum + ' 条';
+}
+function openBatch(){
+  BK = { orgs: [], q: '' };
+  document.getElementById('bkQ').value = '';
+  bkRender();
+  document.getElementById('mkBatch').classList.remove('hidden');
+}
+function closeBatch(){ document.getElementById('mkBatch').classList.add('hidden'); }
+function bkSubmit(){
+  if (BK.orgs.length < 2){ toast('批量机构补发请至少选择两家机构'); return; }
+  var names = BK.orgs.slice().sort();
+  var rows = CROWS.filter(function (r){ return names.indexOf(r.org) >= 0; })
+                  .map(function (r){
+                    return { pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
+                  });
+  var id = addBatch({ org: names[0] + ' 等 ' + names.length + ' 家', orgs: names, dev: '多设备', rows: rows });
+  closeBatch();
+  toast('已发起补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + id);
+}
+
 function openCloud(mode){
   CL = { mode: mode || 'auto', orgs:[], q:'', dev:'', name:'', pat:'', study:'', uid:'',
          from:'', to:'', ufrom:'', uto:'', page:1, size:10, sel:{} };
@@ -2937,7 +3032,34 @@ function cloudConfirm(){
 
 (function(){
   document.getElementById('btnCloudSingle').onclick = function (){ openCloud('single'); };
-  document.getElementById('btnCloudMulti').onclick  = function (){ openCloud('multi'); };
+  document.getElementById('btnCloudMulti').onclick  = openBatch;
+  document.getElementById('bkAll').onchange = function (){
+    var cnt = bkCounts(), on = this.checked;
+    var shown = Object.keys(cnt).sort().filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
+    shown.forEach(function (o){
+      var k = BK.orgs.indexOf(o);
+      if (on && k < 0) BK.orgs.push(o);
+      if (!on && k >= 0) BK.orgs.splice(k, 1);
+    });
+    bkRender();
+  };
+  document.getElementById('bkTb').onchange = function (e){
+    var o = e.target.getAttribute && e.target.getAttribute('data-bk');
+    if (!o) return;
+    var k = BK.orgs.indexOf(o);
+    if (e.target.checked && k < 0) BK.orgs.push(o);
+    if (!e.target.checked && k >= 0) BK.orgs.splice(k, 1);
+    bkRender();
+  };
+  var bktimer = null;
+  document.getElementById('bkQ').oninput = function (){
+    var v = this.value.trim();
+    clearTimeout(bktimer);
+    bktimer = setTimeout(function (){ BK.q = v; bkRender(); }, 160);
+  };
+  document.getElementById('bkOk').onclick = bkSubmit;
+  [].forEach.call(document.querySelectorAll('[data-bx]'), function (x){ x.onclick = closeBatch; });
+  document.getElementById('mkBatch').onclick = function (e){ if (e.target === this) closeBatch(); };
   document.getElementById('msBox').onclick = function (e){
     e.stopPropagation();
     document.getElementById('msPanel').classList.toggle('hidden');
