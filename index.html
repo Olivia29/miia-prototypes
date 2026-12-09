@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV263 -->
+<!-- build: calcQueueV264 -->
 </head>
 <body>
 
@@ -1834,6 +1834,10 @@ td.cc,th.cc{width:44px;text-align:center}
 .dsel{font-size:12.5px;color:#595959}
 .df .sp{flex:1}
 .dbar .dsel{margin-left:auto}
+.pg select.pgsz{height:26px;border:1px solid #D9DDE3;border-radius:3px;padding:0 4px;font-size:12px;color:#1D2129;background:#fff;outline:none;font-family:inherit}
+.pg input.pgjmp{width:44px;height:26px;border:1px solid #D9DDE3;border-radius:3px;text-align:center;font-size:12px;color:#1D2129;outline:none;font-family:inherit}
+.pg .plbl{font-size:12px;color:#8C8C8C}
+.pg .psp{flex:1}
 .dpager{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:12.5px;color:#8C8C8C;flex:0 0 auto}
 .dpager .sp{flex:1}
 .df{display:flex;justify-content:flex-end;gap:8px;padding:11px 16px;border-top:1px solid #F0F0F0;flex:0 0 auto}
@@ -2036,12 +2040,16 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       <table id="rtbl">
         <thead>
           <tr>
-            <th>患者号</th><th>检查号</th><th style="width:230px">检查时间</th>
-            <th style="width:130px">发起状态</th><th style="width:230px">发起时间</th>
+            <th style="width:150px">患者号</th><th style="width:160px">检查号</th>
+            <th style="width:200px">检查时间</th><th style="width:200px">上传时间</th>
+            <th>UID</th><th style="width:160px">发起状态</th><th style="width:200px">发起时间</th>
           </tr>
           <tr class="frow">
-            <th></th><th></th>
+            <th><input class="fc" id="rPat" placeholder="患者号"></th>
+            <th><input class="fc" id="rStudy" placeholder="检查号"></th>
             <th><div class="fr2"><input class="fc" type="date" id="rCFrom"><i>~</i><input class="fc" type="date" id="rCTo"></div></th>
+            <th><div class="fr2"><input class="fc" type="date" id="rUFrom"><i>~</i><input class="fc" type="date" id="rUTo"></div></th>
+            <th></th>
             <th><select class="fc" id="rState"><option value="">全部发起状态</option><option>未发起</option><option>已发起</option><option>发起失败</option></select></th>
             <th><div class="fr2"><input class="fc" type="date" id="rSFrom"><i>~</i><input class="fc" type="date" id="rSTo"></div></th>
           </tr>
@@ -2154,6 +2162,7 @@ function mkRows(n, seed, sentN, allBad){
       study: 'CN2026' + (734900 - seed * 7 - i),
       uid: '1.2.840.40823.1.1.1.' + (100000 + seed * 31 + i * 3),
       time: fstamp(t),
+      utime: fstamp(new Date(t.getTime() + (18 + i % 40) * 60000)),
       st: sent ? '已发起' : (bad ? '发起失败' : '未发起'),
       stime: sent ? fstamp(new Date(t.getTime() + 45000)) : ''
     });
@@ -2209,7 +2218,7 @@ function rowDot(st){
 var S = { orgs:[], state:'', rstate:'', op:'', from:'', to:'', page:1, size:10 };
 function bOrgs(b){ return (b.orgs && b.orgs.length) ? b.orgs : [b.org]; }
 var D = { bid:'', orgs:[], state:'', from:'', to:'', page:1, size:10, sel:{} };
-var REC = { org:'', st:'', page:1, size:10, cfrom:'', cto:'', sfrom:'', sto:'' };
+var REC = { org:'', st:'', page:1, size:10, pat:'', study:'', cfrom:'', cto:'', ufrom:'', uto:'', sfrom:'', sto:'' };
 
 function batchList(){
   return PB.batches.filter(function (b){
@@ -2332,6 +2341,32 @@ function pgHtml(cur, maxP, attr, total){
   return p;
 }
 
+/* 完整分页：共 N 条 · ‹ 页码 › · 每页条数 · 前往 N 页 */
+function pgFull(attr, cur, maxP, total, size){
+  var p = '<span>\u5171 ' + total + ' \u6761</span><span class="sp"></span>'
+    + '<button class="p" ' + attr + '="' + (cur - 1) + '"' + (cur <= 1 ? ' disabled' : '') + '>\u2039</button>';
+  var nums = [], last = 0;
+  for (var n = 1; n <= maxP; n++){
+    if (n === 1 || n === maxP || Math.abs(n - cur) <= 2) nums.push(n);
+  }
+  nums.forEach(function (n){
+    if (last && n - last > 1) p += '<span class="gap">\u2026</span>';
+    p += '<button class="p' + (n === cur ? ' on' : '') + '" ' + attr + '="' + n + '">' + n + '</button>';
+    last = n;
+  });
+  p += '<button class="p" ' + attr + '="' + (cur + 1) + '"' + (cur >= maxP ? ' disabled' : '') + '>\u203a</button>';
+  p += '<span class="sp"></span>';
+  p += '<select class="pgsz" data-psz="' + attr + '">'
+     + [10, 20, 50, 100].map(function (v){
+         return '<option value="' + v + '"' + (v === size ? ' selected' : '') + '>' + v + ' \u6761/\u9875</option>';
+       }).join('')
+     + '</select>';
+  p += '<span class="plbl">\u524d\u5f80</span>'
+     + '<input class="pgjmp" data-pjm="' + attr + '" value="' + cur + '">'
+     + '<span class="plbl">\u9875</span>';
+  return p;
+}
+
 function dOrgRender(){
   var b = curBatch(), all = b ? uniq(b.rows.map(function (r){ return rowOrg(b, r); })) : [];
   document.getElementById('dOrgList').innerHTML = all.map(function (o){
@@ -2404,9 +2439,14 @@ function recRows(){
   return b.rows.filter(function (r){
     if (rowOrg(b, r) !== REC.org) return false;
     if (REC.st && r.st !== REC.st) return false;
+    if (REC.pat && String(r.pat).toUpperCase().indexOf(REC.pat.toUpperCase()) < 0) return false;
+    if (REC.study && String(r.study).toUpperCase().indexOf(REC.study.toUpperCase()) < 0) return false;
     var cday = r.time ? String(r.time).slice(0, 10) : '';
     if (REC.cfrom && (!cday || cday < REC.cfrom)) return false;
     if (REC.cto && (!cday || cday > REC.cto)) return false;
+    var uday = r.utime ? String(r.utime).slice(0, 10) : '';
+    if (REC.ufrom && (!uday || uday < REC.ufrom)) return false;
+    if (REC.uto && (!uday || uday > REC.uto)) return false;
     var sday = r.stime ? String(r.stime).slice(0, 10) : '';
     if (REC.sfrom && (!sday || sday < REC.sfrom)) return false;
     if (REC.sto && (!sday || sday > REC.sto)) return false;
@@ -2421,19 +2461,21 @@ function renderRec(){
   document.getElementById('rBid').textContent = REC.org + (REC.st ? ' \u00b7 ' + REC.st : '');
   var tb = document.getElementById('rtb');
   if (!show.length){
-    tb.innerHTML = '<tr><td colspan="5"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
+    tb.innerHTML = '<tr><td colspan="7"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
   } else {
     tb.innerHTML = show.map(function (r){
       return '<tr><td>' + esc(r.pat) + '</td><td>' + esc(r.study) + '</td>'
-        + '<td>' + esc(r.time) + '</td><td>' + rowDot(r.st) + '</td>'
+        + '<td>' + esc(r.time) + '</td><td>' + (r.utime || '\u2014') + '</td>'
+        + '<td class="el" title="' + esc(r.uid || '') + '">' + esc(r.uid || '\u2014') + '</td>'
+        + '<td>' + rowDot(r.st) + '</td>'
         + '<td>' + (r.stime || '\u2014') + '</td></tr>';
     }).join('');
   }
-  document.getElementById('rPg').innerHTML = pgHtml(REC.page, maxP, 'data-rp', rows.length);
+  document.getElementById('rPg').innerHTML = pgFull('data-rp', REC.page, maxP, rows.length, REC.size);
 }
 function openRec(org, st){
-  REC = { org: org, st: st, page: 1, size: 10, cfrom: '', cto: '', sfrom: '', sto: '' };
-  ['rState','rCFrom','rCTo','rSFrom','rSTo'].forEach(function (id){
+  REC = { org: org, st: st, page: 1, size: 10, pat: '', study: '', cfrom: '', cto: '', ufrom: '', uto: '', sfrom: '', sto: '' };
+  ['rPat','rStudy','rState','rCFrom','rCTo','rUFrom','rUTo','rSFrom','rSTo'].forEach(function (id){
     var e = document.getElementById(id); if (e) e.value = '';
   });
   renderRec();
@@ -2485,7 +2527,7 @@ function addBatch(o, fid){
   var id = fid || ('BF' + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate())
          + pad(d.getHours()) + pad(d.getMinutes()) + pad(PB.seq));
   var rows = (o.rows || []).map(function (r, i){
-    return { id: 'N' + PB.seq + '_' + i, pat: r.pat, study: r.study, uid: r.uid,
+    return { id: 'N' + PB.seq + '_' + i, pat: r.pat, study: r.study, uid: r.uid, utime: r.utime || '',
              org: r.org || o.org, time: r.time || fstamp(d), st: '未发起', stime: '' };
   });
   PB.batches.unshift({
@@ -2614,15 +2656,24 @@ window.PB = PB;
 
   /* 记录级：表头筛选（检查时间 / 发起状态 / 发起时间）即时生效 */
   function rApply(){
+    REC.pat    = document.getElementById('rPat').value.trim();
+    REC.study  = document.getElementById('rStudy').value.trim();
     REC.st     = document.getElementById('rState').value;
     REC.cfrom  = document.getElementById('rCFrom').value;
     REC.cto    = document.getElementById('rCTo').value;
+    REC.ufrom  = document.getElementById('rUFrom').value;
+    REC.uto    = document.getElementById('rUTo').value;
     REC.sfrom  = document.getElementById('rSFrom').value;
     REC.sto    = document.getElementById('rSTo').value;
     REC.page = 1; renderRec();
   }
-  ['rState','rCFrom','rCTo','rSFrom','rSTo'].forEach(function (id){
+  ['rState','rCFrom','rCTo','rUFrom','rUTo','rSFrom','rSTo'].forEach(function (id){
     var e = document.getElementById(id); if (e) e.onchange = rApply;
+  });
+  var rtimer2 = null;
+  ['rPat','rStudy'].forEach(function (id){
+    var e = document.getElementById(id); if (!e) return;
+    e.oninput = function (){ clearTimeout(rtimer2); rtimer2 = setTimeout(rApply, 220); };
   });
   document.getElementById('dOrgBox').onclick = function (e){
     e.stopPropagation();
@@ -2664,6 +2715,19 @@ window.PB = PB;
   document.getElementById('rPg').onclick = function (e){
     var p = e.target.getAttribute && e.target.getAttribute('data-rp');
     if (p){ REC.page = +p; renderRec(); }
+  };
+  document.getElementById('rPg').onchange = function (e){
+    var sz = e.target.getAttribute && e.target.getAttribute('data-psz');
+    if (sz){ REC.size = +e.target.value; REC.page = 1; renderRec(); }
+  };
+  document.getElementById('rPg').onkeydown = function (e){
+    var jm = e.target.getAttribute && e.target.getAttribute('data-pjm');
+    if (!jm || e.key !== 'Enter') return;
+    var v = parseInt(e.target.value, 10);
+    var maxP = Math.max(1, Math.ceil(recRows().length / REC.size));
+    if (isNaN(v) || v < 1) v = 1;
+    if (v > maxP) v = maxP;
+    REC.page = v; renderRec();
   };
   [].forEach.call(document.querySelectorAll('[data-rx]'), function (x){ x.onclick = closeRec; });
   document.getElementById('mkRec').onclick = function (e){ if (e.target === this) closeRec(); };
@@ -2831,7 +2895,7 @@ function cloudAll(){
     org: label,
     orgs: names,
     dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'),
-    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time }; })
+    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
   });
   var bid = PB.batches[0].id;
   CL.sel = {};
@@ -2851,7 +2915,7 @@ function cloudConfirm(){
     org: orgs.length === 1 ? orgs[0] : orgs[0] + ' 等 ' + orgs.length + ' 家',
     orgs: orgs,
     dev: rows[0].dev,
-    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time }; })
+    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
   });
   renderBatch();
   toast('云导入已提交：共 ' + rows.length + ' 条，可在明细中查看发起进度');
