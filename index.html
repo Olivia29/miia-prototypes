@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV264 -->
+<!-- build: calcQueueV265 -->
 </head>
 <body>
 
@@ -1953,7 +1953,8 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
   <div class="hd">
     <h1>数据补发</h1>
     <div class="sp"></div>
-    <button class="btn pri" id="btnCloud">云导入</button>
+    <button class="btn" id="btnCloudSingle">单机构补发</button>
+    <button class="btn pri" id="btnCloudMulti">批量机构补发</button>
     <button class="btn" id="btnRefresh">刷新</button>
   </div>
 
@@ -1982,7 +1983,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
             </div></th>
             <th><input class="fc" id="fOp" placeholder="操作人"></th>
             <th colspan="4"></th>
-            <th><select class="fc" id="fState"><option value="">批次状态</option><option>待发起</option><option>进行中</option><option>已完成</option><option>发起失败</option></select></th>
+            <th><select class="fc" id="fState"><option value="">批次状态</option><option>待发起</option><option>进行中</option><option>部分完成</option><option>已完成</option><option>发起失败</option></select></th>
             <th></th>
           </tr>
         </thead>
@@ -2190,6 +2191,8 @@ var PB = (function(){
       rows: mkRows(80, 4, 80) },
     { id: 'BF20261103005', time: '2026-11-03 15:31:26', org: '遂川第一人民医院', dev: 'CT', op: '钱多多',
       rows: mkRows(300, 5, 90) },
+    { id: 'BF20261106007', time: '2026-11-06 09:12:40', org: '上饶市人民医院', dev: 'CT', op: '李敏',
+      rows: mkRows(60, 6, 52, true) },
     { id: 'BF20261102006', time: '2026-11-02 10:22:14', org: '南昌市第一医院', dev: 'CT', op: '李敏',
       rows: mkRows(40, 6, 0, true) }
   ]
@@ -2202,11 +2205,16 @@ function bStat(b){
   var wait = b.rows.filter(function (r){ return r.st === '未发起'; }).length;
   var tried = sent + bad;
   var state = sent === b.rows.length ? '已完成'
-            : (tried === 0 ? '待发起' : (sent === 0 ? '发起失败' : '进行中'));
+            : (tried === 0 ? '待发起'
+            : (sent === 0 ? '发起失败'
+            : ((wait === 0 && bad > 0) ? '部分完成' : '进行中')));
   return { total: b.rows.length, sent: sent, wait: wait, bad: bad, state: state };
 }
 function stateDot(st){
-  var c = st === '已完成' ? '#52C41A' : (st === '进行中' ? '#1890FF' : (st === '发起失败' ? '#FF4D4F' : '#8C8C8C'));
+  var c = st === '已完成' ? '#52C41A'
+        : (st === '进行中' ? '#1890FF'
+        : (st === '部分完成' ? '#FA8C16'
+        : (st === '发起失败' ? '#FF4D4F' : '#8C8C8C')));
   return '<span class="dot"><i style="background:' + c + '"></i>' + st + '</span>';
 }
 function rowDot(st){
@@ -2759,7 +2767,7 @@ var CROWS = (function(){
   return out;
 })();
 
-var CL = { orgs:[], q:'', dev:'', name:'', pat:'', study:'', uid:'',
+var CL = { mode:'auto', orgs:[], q:'', dev:'', name:'', pat:'', study:'', uid:'',
            from:'', to:'', ufrom:'', uto:'', page:1, size:10, sel:{} };
 
 function clFiltered(){
@@ -2789,6 +2797,8 @@ function msRender(){
   var allCk = document.getElementById('msAll');
   allCk.checked = shown.length > 0 && shown.every(function (o){ return CL.orgs.indexOf(o) >= 0; });
   allCk.indeterminate = shown.some(function (o){ return CL.orgs.indexOf(o) >= 0; }) && !allCk.checked;
+  var allLab = document.querySelector('#msPanel .msAll');
+  if (allLab) allLab.style.display = (CL.mode === 'single') ? 'none' : 'flex';
   var txt = CL.orgs.length === 0 ? '全部机构' : (CL.orgs.length === 1 ? CL.orgs[0] : CL.orgs.length + ' 家机构');
   document.querySelector('#msBox .msTxt').textContent = txt;
   document.querySelector('#msBox .msTxt').title = CL.orgs.join('、');
@@ -2796,7 +2806,7 @@ function msRender(){
 
 function clRender(){
   var rows = clFiltered();
-  var single = CL.orgs.length === 1;
+  var single = (CL.mode === 'multi') ? false : (CL.orgs.length === 1);
   var tEl = document.getElementById('cTable'), pEl = document.getElementById('cPager');
   var sEl = document.getElementById('cSum'), okEl = document.getElementById('btnCloudOk');
   var allEl = document.getElementById('btnCloudAll'), selEl = document.getElementById('cloudSel');
@@ -2869,9 +2879,13 @@ function clRender(){
   ck.indeterminate = pageRows.some(function (r){ return CL.sel[r.id]; }) && !ck.checked;
 }
 
-function openCloud(){
-  CL = { orgs:[], q:'', dev:'', name:'', pat:'', study:'', uid:'',
+function openCloud(mode){
+  CL = { mode: mode || 'auto', orgs:[], q:'', dev:'', name:'', pat:'', study:'', uid:'',
          from:'', to:'', ufrom:'', uto:'', page:1, size:10, sel:{} };
+  if (CL.mode === 'single'){
+    var firstOrgs = uniq(CROWS.map(function (r){ return r.org; }));
+    if (firstOrgs.length) CL.orgs = [firstOrgs[0]];
+  }
   ['cfDev','cfName','cfPat','cfStudy','cfUid','cfFrom','cfTo','cuFrom','cuTo','msQ'].forEach(function (id){
     document.getElementById(id).value = '';
   });
@@ -2922,7 +2936,8 @@ function cloudConfirm(){
 }
 
 (function(){
-  document.getElementById('btnCloud').onclick = openCloud;
+  document.getElementById('btnCloudSingle').onclick = function (){ openCloud('single'); };
+  document.getElementById('btnCloudMulti').onclick  = function (){ openCloud('multi'); };
   document.getElementById('msBox').onclick = function (e){
     e.stopPropagation();
     document.getElementById('msPanel').classList.toggle('hidden');
@@ -2943,9 +2958,14 @@ function cloudConfirm(){
   document.getElementById('msList').onchange = function (e){
     var o = e.target.getAttribute && e.target.getAttribute('data-morg');
     if (!o) return;
-    var k = CL.orgs.indexOf(o);
-    if (e.target.checked && k < 0) CL.orgs.push(o);
-    if (!e.target.checked && k >= 0) CL.orgs.splice(k, 1);
+    if (CL.mode === 'single'){
+      /* 单机构模式：再选一家即替换，取消勾选无效 */
+      if (e.target.checked) CL.orgs = [o];
+    } else {
+      var k = CL.orgs.indexOf(o);
+      if (e.target.checked && k < 0) CL.orgs.push(o);
+      if (!e.target.checked && k >= 0) CL.orgs.splice(k, 1);
+    }
     msRender(); clRender();
     document.getElementById('msPanel').classList.add('hidden');
   };
