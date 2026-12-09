@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV269 -->
+<!-- build: calcQueueV270 -->
 </head>
 <body>
 
@@ -2076,11 +2076,12 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
       <table id="rtbl">
         <thead>
           <tr>
-            <th style="width:150px">患者号</th><th style="width:160px">检查号</th>
+            <th style="width:110px">姓名</th><th style="width:150px">患者号</th><th style="width:160px">检查号</th>
             <th style="width:200px">检查时间</th><th style="width:200px">上传时间</th>
             <th>UID</th><th style="width:160px">执行状态</th><th style="width:200px">执行时间</th>
           </tr>
           <tr class="frow">
+            <th></th>
             <th><input class="fc" id="rPat" placeholder="患者号"></th>
             <th><input class="fc" id="rStudy" placeholder="检查号"></th>
             <th><div class="fr2"><input class="fc" type="date" id="rCFrom"><i>~</i><input class="fc" type="date" id="rCTo"></div></th>
@@ -2217,12 +2218,14 @@ var PATS = ['PAT20260012','PAT20260045','PAT20260078','PAT20260103','PAT20260137
 /* ---------- 批次数据 ---------- */
 function mkRows(n, seed, sentN, allBad){
   var out = [], base = new Date(2026, 10, 5, 14, 20, 33);
+  var NAMES = ['李红','陈刚','刘洋','赵敏','孙健','周强','吴磊','郑霞','蒋雯','何斌'];
   for (var i = 0; i < n; i++){
     var t = new Date(base.getTime() - i * 61000);
     var sent = i < sentN;
     var bad = !sent && (allBad ? true : (i % 23 === 7));
     out.push({
       id: 'R' + seed + '_' + i,
+      name: NAMES[(i + seed) % NAMES.length],
       pat: PATS[i % PATS.length],
       study: 'CN2026' + (734900 - seed * 7 - i),
       uid: '1.2.840.40823.1.1.1.' + (100000 + seed * 31 + i * 3),
@@ -2526,10 +2529,10 @@ function renderRec(){
   document.getElementById('rBid').textContent = REC.org + (REC.st ? ' \u00b7 ' + REC.st : '');
   var tb = document.getElementById('rtb');
   if (!show.length){
-    tb.innerHTML = '<tr><td colspan="7"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
+    tb.innerHTML = '<tr><td colspan="8"><div class="empty">\u6ca1\u6709\u7b26\u5408\u6761\u4ef6\u7684\u6570\u636e</div></td></tr>';
   } else {
     tb.innerHTML = show.map(function (r){
-      return '<tr><td>' + esc(r.pat) + '</td><td>' + esc(r.study) + '</td>'
+      return '<tr><td>' + esc(r.name || '\u2014') + '</td><td>' + esc(r.pat) + '</td><td>' + esc(r.study) + '</td>'
         + '<td>' + esc(r.time) + '</td><td>' + (r.utime || '\u2014') + '</td>'
         + '<td class="el" title="' + esc(r.uid || '') + '">' + esc(r.uid || '\u2014') + '</td>'
         + '<td>' + rowDot(r.st) + '</td>'
@@ -2591,8 +2594,8 @@ function addBatch(o, fid){
   var id = fid || ('BF' + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate())
          + pad(d.getHours()) + pad(d.getMinutes()) + pad(PB.seq));
   var rows = (o.rows || []).map(function (r, i){
-    return { id: 'N' + PB.seq + '_' + i, pat: r.pat, study: r.study, uid: r.uid, utime: r.utime || '',
-             org: r.org || o.org, time: r.time || fstamp(d), st: '未执行', stime: '' };
+    return { id: 'N' + PB.seq + '_' + i, name: r.name || '', pat: r.pat, study: r.study, uid: r.uid,
+             utime: r.utime || '', org: r.org || o.org, time: r.time || fstamp(d), st: '未执行', stime: '' };
   });
   PB.batches.unshift({
     id: id, time: fstamp(d), org: o.org || '—', orgs: o.orgs || [], dev: o.dev || 'CT', op: '钱多多', rows: rows
@@ -3015,7 +3018,7 @@ function bkSubmit(){
   var names = BK.orgs.slice().sort();
   var rows = bkRows().filter(function (r){ return names.indexOf(r.org) >= 0; })
                      .map(function (r){
-                       return { pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
+                       return { name: r.name, pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
                      });
   var id = addBatch({ org: names[0] + ' 等 ' + names.length + ' 家', orgs: names, dev: '多设备', rows: rows });
   closeBatch();
@@ -3052,7 +3055,7 @@ function cloudAll(){
     org: label,
     orgs: names,
     dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'),
-    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
+    rows: rows.map(function (r){ return { name: r.name, pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
   });
   var bid = PB.batches[0].id;
   CL.sel = {};
@@ -3072,7 +3075,7 @@ function cloudConfirm(){
     org: orgs.length === 1 ? orgs[0] : orgs[0] + ' 等 ' + orgs.length + ' 家',
     orgs: orgs,
     dev: rows[0].dev,
-    rows: rows.map(function (r){ return { pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
+    rows: rows.map(function (r){ return { name: r.name, pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
   });
   renderBatch();
   toast('云导入已提交：共 ' + rows.length + ' 条，可在明细中查看执行进度');
