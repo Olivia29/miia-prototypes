@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV271 -->
+<!-- build: calcQueueV272 -->
 </head>
 <body>
 
@@ -2117,7 +2117,6 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
         <thead><tr>
           <th style="width:38px"><input type="checkbox" id="bkAll"></th>
           <th>机构名称</th>
-          <th class="num" style="width:150px">可导入条数</th>
         </tr></thead>
         <tbody id="bkTb"></tbody>
       </table>
@@ -2126,8 +2125,9 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
     <div class="bkf">
       <span class="sel" id="bkSel">已选 0 家机构 · 合计 0 条</span>
       <span class="sp"></span>
+      <button class="btn" id="bkRunAll">全部执行</button>
       <button class="btn" data-bx>取消</button>
-      <button class="btn pri" id="bkOk">执行补发</button>
+      <button class="btn pri" id="bkOk">确认</button>
     </div>
   </div>
 </div>
@@ -3028,9 +3028,9 @@ function bkRender(){
         var on = BK.orgs.indexOf(o) >= 0;
         return '<tr class="' + (on ? 'on' : '') + '">'
           + '<td><input type="checkbox" data-bk="' + esc(o) + '"' + (on ? ' checked' : '') + '></td>'
-          + '<td>' + esc(o) + '</td><td class="num">' + cnt[o] + '</td></tr>';
+          + '<td>' + esc(o) + '</td></tr>';
       }).join('')
-    : '<tr><td colspan="3"><div class="none" style="padding:26px 0">没有匹配的机构</div></td></tr>';
+    : '<tr><td colspan="2"><div class="none" style="padding:26px 0">没有匹配的机构</div></td></tr>';
   var allCk = document.getElementById('bkAll');
   allCk.checked = shown.length > 0 && shown.every(function (o){ return BK.orgs.indexOf(o) >= 0; });
   allCk.indeterminate = !allCk.checked && shown.some(function (o){ return BK.orgs.indexOf(o) >= 0; });
@@ -3178,6 +3178,13 @@ function cloudConfirm(){
     BK.page = v; bkRender();
   };
   document.getElementById('bkOk').onclick = bkSubmit;
+  document.getElementById('bkRunAll').onclick = function (){
+    var cnt = bkCounts();
+    var all = Object.keys(cnt).sort().filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
+    if (all.length < 2){ toast('\u6279\u91cf\u673a\u6784\u8865\u53d1\u8bf7\u81f3\u5c11\u9009\u62e9\u4e24\u5bb6\u673a\u6784'); return; }
+    BK.orgs = all;
+    bkSubmit();
+  };
   [].forEach.call(document.querySelectorAll('[data-bx]'), function (x){ x.onclick = closeBatch; });
   document.getElementById('mkBatch').onclick = function (e){ if (e.target === this) closeBatch(); };
   document.getElementById('msBox').onclick = function (e){
