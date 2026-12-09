@@ -48,7 +48,7 @@ button{font-family:inherit;cursor:pointer}
   overflow:hidden;display:flex}
 iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
 </style>
-<!-- build: calcQueueV266 -->
+<!-- build: calcQueueV267 -->
 </head>
 <body>
 
@@ -1957,7 +1957,13 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 .bkbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid #F2F4F7;background:#FAFBFC}
 .bkbar input{width:240px;height:30px;border:1px solid #D9DDE3;border-radius:4px;padding:0 9px;font-size:12.5px;
   color:#1D2129;outline:none;font-family:inherit;background:#fff}
-.bkbar input:focus{border-color:#2F6BFF;box-shadow:0 0 0 2px rgba(47,107,255,.10)}
+.bkbar input:focus,.bkbar select:focus{border-color:#2F6BFF;box-shadow:0 0 0 2px rgba(47,107,255,.10)}
+.bkbar select{height:30px;border:1px solid #D9DDE3;border-radius:4px;padding:0 6px;font-size:12.5px;color:#1D2129;
+  background:#fff;outline:none;font-family:inherit}
+.bkf2{display:flex;align-items:center;gap:4px}
+.bkf2 i{font-style:normal;font-size:12px;color:#8C8C8C;white-space:nowrap}
+.bkbar input.bkd{width:132px;padding:0 6px;color:#1D2129}
+#bkQ{margin-left:auto}
 .bkt{flex:1;min-height:0;overflow:auto;padding:0 20px}
 .bkt table{width:100%;border-collapse:separate;border-spacing:0}
 .bkt th{position:sticky;top:0;z-index:1;background:#fff;padding:10px 8px;font-size:12px;font-weight:500;color:#8C8C8C;
@@ -2092,6 +2098,9 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
   <div class="bk">
     <div class="bkh"><h3>批量机构补发</h3><span class="sub" id="bkCount"></span><div class="x" data-bx>×</div></div>
     <div class="bkbar">
+      <select id="bkDev"><option value="">全部设备</option><option>CT</option><option>MR</option><option>DR</option></select>
+      <span class="bkf2"><i>检查时间</i><input class="bkd" type="date" id="bkCFrom"><i>~</i><input class="bkd" type="date" id="bkCTo"></span>
+      <span class="bkf2"><i>上传时间</i><input class="bkd" type="date" id="bkUFrom"><i>~</i><input class="bkd" type="date" id="bkUTo"></span>
       <input id="bkQ" placeholder="搜索机构名称" autocomplete="off">
     </div>
     <div class="bkt">
@@ -2930,10 +2939,23 @@ function clRender(){
 }
 
 /* ============ 批量机构补发 ============ */
-var BK = { orgs:[], q:'' };
+var BK = { orgs:[], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'' };
+/* 当前筛选范围内的云数据 */
+function bkRows(){
+  return CROWS.filter(function (r){
+    if (BK.dev && r.dev !== BK.dev) return false;
+    var cday = r.time ? String(r.time).slice(0, 10) : '';
+    if (BK.cfrom && (!cday || cday < BK.cfrom)) return false;
+    if (BK.cto && (!cday || cday > BK.cto)) return false;
+    var uday = r.utime ? String(r.utime).slice(0, 10) : '';
+    if (BK.ufrom && (!uday || uday < BK.ufrom)) return false;
+    if (BK.uto && (!uday || uday > BK.uto)) return false;
+    return true;
+  });
+}
 function bkCounts(){
   var m = {};
-  CROWS.forEach(function (r){ m[r.org] = (m[r.org] || 0) + 1; });
+  bkRows().forEach(function (r){ m[r.org] = (m[r.org] || 0) + 1; });
   return m;
 }
 function bkRender(){
@@ -2956,8 +2978,10 @@ function bkRender(){
     '已选 ' + BK.orgs.length + ' 家机构 · 合计 ' + sum + ' 条';
 }
 function openBatch(){
-  BK = { orgs: [], q: '' };
+  BK = { orgs: [], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'' };
   document.getElementById('bkQ').value = '';
+  document.getElementById('bkDev').value = '';
+  ['bkCFrom','bkCTo','bkUFrom','bkUTo'].forEach(function (id){ document.getElementById(id).value = ''; });
   bkRender();
   document.getElementById('mkBatch').classList.remove('hidden');
 }
@@ -2965,10 +2989,10 @@ function closeBatch(){ document.getElementById('mkBatch').classList.add('hidden'
 function bkSubmit(){
   if (BK.orgs.length < 2){ toast('批量机构补发请至少选择两家机构'); return; }
   var names = BK.orgs.slice().sort();
-  var rows = CROWS.filter(function (r){ return names.indexOf(r.org) >= 0; })
-                  .map(function (r){
-                    return { pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
-                  });
+  var rows = bkRows().filter(function (r){ return names.indexOf(r.org) >= 0; })
+                     .map(function (r){
+                       return { pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
+                     });
   var id = addBatch({ org: names[0] + ' 等 ' + names.length + ' 家', orgs: names, dev: '多设备', rows: rows });
   closeBatch();
   toast('已发起补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + id);
@@ -3057,6 +3081,21 @@ function cloudConfirm(){
     clearTimeout(bktimer);
     bktimer = setTimeout(function (){ BK.q = v; bkRender(); }, 160);
   };
+  function bkApply(){
+    BK.dev   = document.getElementById('bkDev').value;
+    BK.cfrom = document.getElementById('bkCFrom').value;
+    BK.cto   = document.getElementById('bkCTo').value;
+    BK.ufrom = document.getElementById('bkUFrom').value;
+    BK.uto   = document.getElementById('bkUTo').value;
+    /* 条件变化后，已选机构中不再有数据的自动剔除 */
+    var cnt = bkCounts();
+    BK.orgs = BK.orgs.filter(function (o){ return cnt[o] > 0; });
+    bkRender();
+  }
+  document.getElementById('bkDev').onchange = bkApply;
+  ['bkCFrom','bkCTo','bkUFrom','bkUTo'].forEach(function (id){
+    document.getElementById(id).onchange = bkApply;
+  });
   document.getElementById('bkOk').onclick = bkSubmit;
   [].forEach.call(document.querySelectorAll('[data-bx]'), function (x){ x.onclick = closeBatch; });
   document.getElementById('mkBatch').onclick = function (e){ if (e.target === this) closeBatch(); };
