@@ -475,13 +475,18 @@ function normTag(tag){
   return String(tag).replace(/^\d+_/, '').split('序列信息')[0].trim().toUpperCase();
 }
 function initSeqState(){
-  S.imgIds = selectedRows().map(function(i){return ROWS[i].no});
-  S.cur = S.imgIds[0] || null;
-  S.sel = {}; S.off = {};
-  S.imgIds.forEach(function(no){
-    S.sel[no] = {};
-    seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
-  });
+  var ids = selectedRows().map(function(i){return ROWS[i].no});
+  var same = ids.length === S.imgIds.length && ids.every(function(no,i){ return no === S.imgIds[i] });
+  S.imgIds = ids;
+  S.cur = (S.cur && ids.indexOf(S.cur) >= 0) ? S.cur : (ids[0] || null);
+  if (!same){
+    /* 影像集合变化才重置；再次进入保留上次选择（序列默认全空，需用户显式选择） */
+    S.sel = {}; S.off = {};
+    ids.forEach(function(no){ S.sel[no] = {}; });
+  } else {
+    ids.forEach(function(no){ if (!S.sel[no]) S.sel[no] = {}; });
+    Object.keys(S.sel).forEach(function(no){ if (ids.indexOf(no) < 0) delete S.sel[no] });
+  }
 }
 function activeIds(){ return S.imgIds.filter(function(no){ return !S.off[no] }) }
 function selCount(no){
@@ -511,7 +516,7 @@ function renderRail(){
     var r = ROWS.filter(function(x){return x.no===no})[0];
     var sel = selCount(no), all = seriesFor(no).length;
     var off = !!S.off[no];
-    var meta = esc(r.mod)+' · '+all+' 序列 · 已选 '+sel + (sel===0 ? ' · 不参与计算' : '');
+    var meta = esc(r.mod)+' · '+all+' 序列 · 已选 '+sel;
     return '<div class="imgrow'+(no===S.cur?' on':'')+(sel===0||off?' no':'')+'" data-no="'+esc(no)+'">'+
       '<input type="checkbox" class="cbx imgcbx" data-no="'+esc(no)+'"'+(off?'':' checked')+'>'+
       '<span class="t" data-no="'+esc(no)+'">'+
@@ -660,6 +665,12 @@ $('btnSeqCfg').addEventListener('click', function(){
 });
 $('btnTypeOk').addEventListener('click', function(){
   if (S.mode!=='auto' && !S.tools.length){ toast('请选择 AI 工具'); return; }
+  if (!S.touched || totals().run === 0){
+    /* 序列默认全空：先进序列设置，选完再由「确认」提交 */
+    toast('请先选择序列');
+    openSeq();
+    return;
+  }
   submit(false);
 });
 $('btnSeqOk').addEventListener('click', function(){ submit(true) });
