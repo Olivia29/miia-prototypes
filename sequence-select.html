@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>诊断列表 · 序列选择 · MIIA-AI</title>
+<title>诊断列表 · 多影像序列选择 · MIIA-AI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 *{box-sizing:border-box}
 :root{
-  --pri:#1890FF; --pri-h:#4096FF; --pri-d:#096DD9;
+  --pri:#1890FF; --pri-h:#4096FF;
   --ink:#333; --ink2:#666; --ink3:#999; --ink4:#BFBFBF;
   --line:#D9D9D9; --line2:#EAEAEA; --line3:#F0F0F0;
   --bg:#F0F2F5; --soft:#F7F9FC;
@@ -18,35 +18,32 @@ body{font-family:"Microsoft YaHei","PingFang SC",-apple-system,"Segoe UI",sans-s
 button{font-family:inherit;font-size:14px;cursor:pointer}
 input,select{font-family:inherit;font-size:13px;color:var(--ink)}
 
-/* ---------- 顶栏 ---------- */
+/* 顶栏 */
 .top{height:52px;background:#fff;border-bottom:1px solid var(--line2);display:flex;align-items:center;padding:0 18px;gap:10px;position:sticky;top:0;z-index:20}
 .top .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.4px}
 .top .logo i{width:24px;height:24px;border-radius:6px;background:var(--pri);color:#fff;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .top .sp{flex:1}
-.top .org{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:13px}
+.top .org{color:var(--ink2);font-size:13px}
 .top .org b{color:var(--ink);font-weight:400}
-.top .ic{width:30px;height:30px;border:none;background:none;color:var(--ink2);border-radius:4px;display:flex;align-items:center;justify-content:center}
+.top .ic{width:30px;height:30px;border:none;background:none;color:var(--ink2);border-radius:4px}
 .top .ic:hover{background:#F5F5F5}
 
-/* ---------- 布局 ---------- */
+/* 布局 */
 .app{display:flex;min-height:calc(100vh - 52px)}
 .side{width:190px;background:var(--side);flex:0 0 190px;padding:8px 0;color:#C3D2E0}
-.side .m{display:flex;align-items:center;gap:9px;height:40px;padding:0 16px;font-size:13px;color:#C3D2E0;cursor:default;white-space:nowrap}
+.side .m{display:flex;align-items:center;gap:9px;height:40px;padding:0 16px;font-size:13px;color:#C3D2E0;white-space:nowrap}
 .side .m:hover{color:#fff;background:rgba(255,255,255,.06)}
 .side .m.on{background:var(--side2);color:#fff;font-weight:700}
 .side .m .ar{margin-left:auto;font-size:10px;opacity:.65}
 .main{flex:1;min-width:0;padding:14px 16px 18px;display:flex;flex-direction:column}
 
-/* ---------- 工具条 ---------- */
+/* 工具条 / 筛选 */
 .bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .bar .sp{flex:1}
 .bt{height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .bt:hover{border-color:var(--pri);color:var(--pri)}
 .bt.bl{background:var(--pri);border-color:var(--pri);color:#fff}
 .bt.bl:hover{background:var(--pri-h);border-color:var(--pri-h);color:#fff}
-.bt:disabled{background:#F5F5F5;border-color:var(--line2);color:var(--ink4);cursor:not-allowed}
-
-/* ---------- 筛选区 ---------- */
 .filter{background:#fff;border:1px solid var(--line2);border-radius:4px;padding:12px 12px 4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin-bottom:12px}
 .fld{display:flex;flex-direction:column;gap:5px;min-width:0}
 .fld label{color:var(--ink2);font-size:12.5px}
@@ -56,7 +53,7 @@ input,select{font-family:inherit;font-size:13px;color:var(--ink)}
 .fld .rng span{color:var(--ink4)}
 .fld .rng input{flex:1;min-width:0}
 
-/* ---------- 表格 ---------- */
+/* 表格 */
 .card{background:#fff;border:1px solid var(--line2);border-radius:4px;overflow:hidden}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
 thead th{background:#FAFAFA;color:var(--ink2);font-weight:700;font-size:13px;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,7 +67,7 @@ tbody tr:last-child td{border-bottom:none}
 .lnk{color:var(--pri);text-decoration:none;margin-right:12px;font-size:13px}
 .lnk:hover{text-decoration:underline}
 
-/* ---------- 分页 ---------- */
+/* 分页 */
 .page{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line2);color:var(--ink2);font-size:13px;background:#fff}
 .page .sp{flex:1}
 .pnums{display:flex;align-items:center;gap:4px}
@@ -83,25 +80,26 @@ tbody tr:last-child td{border-bottom:none}
 .page .jump{display:flex;align-items:center;gap:6px}
 .page .jump input{width:46px;height:28px;border:1px solid var(--line);border-radius:4px;text-align:center;outline:none}
 
-/* ---------- 弹窗（参考图风格） ---------- */
+/* 弹窗 */
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60}
 .mask.show{display:flex}
-.dlg{background:#fff;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.16);display:flex;flex-direction:column;max-height:86vh}
+.dlg{background:#fff;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.16);display:flex;flex-direction:column;max-height:90vh}
 .dh{height:56px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--line2);flex:0 0 56px}
-.dh h3{margin:0;font-size:16px;font-weight:500;color:var(--ink)}
-.dh .x{margin-left:auto;width:28px;height:28px;border:none;background:none;color:var(--ink3);font-size:17px;line-height:1;border-radius:4px}
+.dh h3{margin:0;font-size:16px;font-weight:500}
+.dh .x{margin-left:auto;width:28px;height:28px;border:none;background:none;color:var(--ink3);font-size:17px;border-radius:4px}
 .dh .x:hover{color:var(--ink2);background:#F5F5F5}
-.dbody{padding:18px 24px;overflow:auto;flex:1}
-.dfoot{display:flex;align-items:center;gap:12px;padding:12px 24px;border-top:1px solid var(--line2);flex:0 0 auto}
+.dfoot{display:flex;align-items:center;gap:10px;padding:12px 24px;border-top:1px solid var(--line2);flex:0 0 auto}
 .dfoot .sp{flex:1}
 .db{height:32px;min-width:64px;padding:0 15px;border-radius:4px;border:1px solid var(--line);background:#fff;color:#595959}
 .db:hover{border-color:var(--pri);color:var(--pri)}
 .db.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:500}
 .db.pri:hover{background:var(--pri-h);border-color:var(--pri-h);color:#fff}
 .db:disabled{background:#F5F5F5;border-color:var(--line2);color:var(--ink4);cursor:not-allowed}
+.db.link{border:none;background:none;color:var(--pri);padding:0 4px}
 
 /* 弹窗一 */
-#dlgType{width:680px}
+#dlgType{width:680px;max-height:86vh}
+.dbody1{padding:18px 24px;overflow:auto}
 .trow1{display:flex;align-items:center;gap:6px;margin-bottom:14px}
 .trow1 .cnt{margin-left:auto;color:var(--ink3);font-size:12px}
 .radio{appearance:none;width:16px;height:16px;border:1px solid var(--line);border-radius:50%;background:#fff;position:relative;cursor:pointer;flex:0 0 16px}
@@ -116,7 +114,7 @@ tbody tr:last-child td{border-bottom:none}
 .tlist .hh{display:flex;background:var(--soft);color:var(--ink2);font-weight:700;font-size:13px;padding:8px 12px;border-bottom:1px solid var(--line2)}
 .tlist .hh span:first-child{flex:1}
 .tlist .hh span:last-child{width:120px}
-.tlist .bd{max-height:300px;overflow-y:auto}
+.tlist .bd{max-height:280px;overflow-y:auto}
 .it{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-bottom:1px solid var(--line3)}
 .it:last-child{border-bottom:none}
 .it:hover{background:#FAFCFF}
@@ -132,28 +130,49 @@ tbody tr:last-child td{border-bottom:none}
 .empty{padding:36px 0;text-align:center;color:var(--ink3);font-size:13px}
 
 /* 弹窗二 */
-#dlgSeq{width:880px}
-.study{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 12px;background:var(--soft);border:1px solid var(--line2);border-radius:4px;margin-bottom:14px;color:var(--ink2);font-size:13px}
-.study b{color:var(--ink);font-weight:500}
-.study .k{color:var(--ink3)}
-.sw{border:1px solid var(--line2);border-radius:4px;overflow:hidden}
-.sw table{table-layout:fixed}
-.sw thead th{padding:10px 12px;background:#FAFAFA}
-.sw tbody td{padding:10px 12px}
-.sw col.c0{width:52px}.sw col.c1{width:auto}.sw col.c2{width:80px}
-.sw col.c3{width:100px}.sw col.c4{width:104px}.sw col.c5{width:88px}
-.sw .dt{font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:#33475B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw .num{text-align:right;font-variant-numeric:tabular-nums}
-.sw tbody tr{cursor:pointer}
-.sw tbody tr.on{background:#E6F7FF}
-.sw tbody tr.on:hover{background:#D6EFFF}
+#dlgSeq{width:1080px;height:640px;max-height:90vh}
+.dbody2{padding:18px 22px;display:grid;grid-template-columns:248px 1fr;gap:18px;flex:1;min-height:0}
+.rail{display:flex;flex-direction:column;min-height:0;border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.rail .rh{height:38px;display:flex;align-items:center;padding:0 12px;background:#FAFAFA;border-bottom:1px solid var(--line2);color:var(--ink2);font-weight:700;font-size:13px}
+.rail .rh em{margin-left:auto;font-style:normal;color:var(--pri)}
+.rail .rb{overflow-y:auto;padding:8px;flex:1}
+.imgrow{display:flex;gap:9px;padding:9px 10px;border-radius:4px;border:1px solid transparent}
+.imgrow:hover{background:#FAFCFF}
+.imgrow.on{background:#E6F7FF;border-color:#91D5FF}
+.imgrow .t{min-width:0;flex:1;cursor:pointer}
+.imgrow .t b{display:block;font-weight:500;font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imgrow .t span{display:block;color:var(--ink3);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imgrow .t .n{color:var(--pri)}
+.imgrow.no .t .n{color:#FF4D4F}
+.rail .rf{padding:8px 12px;border-top:1px solid var(--line2);color:var(--ink2);font-size:12px;display:flex;align-items:center;gap:6px;background:#FAFAFA}
+
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+.pane .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line2);border-radius:4px;margin-bottom:10px;font-size:13px}
+.pane .ph b{font-weight:500}
+.pane .ph .r{margin-left:auto;color:var(--ink2);font-size:12px}
+.chips{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.chip{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:#fff;color:#595959;font-size:12px}
+.chip.on{background:#E6F7FF;border-color:#91D5FF;color:#096DD9}
+.chips .sp{flex:1}
+.chips .lk{color:var(--pri);font-size:12px;cursor:pointer}
+.tbl{border:1px solid var(--line2);border-radius:4px;display:flex;flex-direction:column;min-height:0;flex:1}
+.tbl .tb{overflow:auto;flex:1}
+.tbl table{table-layout:fixed}
+.tbl col.c0{width:48px}.tbl col.c1{width:auto}.tbl col.c2{width:76px}
+.tbl col.c3{width:96px}.tbl col.c4{width:100px}.tbl col.c5{width:84px}
+.tbl thead th{background:#FAFAFA;padding:9px 12px}
+.tbl tbody td{padding:9px 12px;font-size:13px}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr.on{background:#E6F7FF}
+.tbl tbody tr.on:hover{background:#D6EFFF}
+.dt{font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:#33475B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
 .sbar{color:var(--ink2);font-size:13px}
 .sbar b{color:var(--pri);font-weight:700}
-.sbar i{font-style:normal;color:var(--ink4);margin:0 2px}
+.sbar i{font-style:normal;color:var(--line);margin:0 3px}
 
-/* toast */
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%) translateY(-10px);opacity:0;background:#fff;color:var(--ink);
-  border:1px solid var(--line2);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:9px 16px;border-radius:4px;font-size:13px;z-index:90;transition:.18s;pointer-events:none;max-width:76vw}
+  border:1px solid var(--line2);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:9px 16px;border-radius:4px;font-size:13px;z-index:90;transition:.18s;pointer-events:none;max-width:78vw}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -163,8 +182,7 @@ tbody tr:last-child td{border-bottom:none}
   <div class="logo"><i>YH</i>MIIA-AI</div>
   <div class="sp"></div>
   <div class="org">机构：<b>江西一脉阳光集团股份有限公司</b></div>
-  <button class="ic" title="通知">◔</button>
-  <button class="ic" title="退出">⇥</button>
+  <button class="ic">◔</button><button class="ic">⇥</button>
 </div>
 
 <div class="app">
@@ -205,10 +223,8 @@ tbody tr:last-child td{border-bottom:none}
       <div class="fld"><label>姓名</label><input id="fName" placeholder="请输入"></div>
       <div class="fld"><label>影像类型</label>
         <select id="fMod"><option value="">请选择</option><option>CT</option><option>MR</option><option>DR</option></select></div>
-      <div class="fld"><label>检查时间</label>
-        <div class="rng"><input type="date" id="fChk1"><span>~</span><input type="date" id="fChk2"></div></div>
-      <div class="fld"><label>计算时间</label>
-        <div class="rng"><input type="date" id="fCal1" value="2026-11-25"><span>~</span><input type="date" id="fCal2" value="2026-12-10"></div></div>
+      <div class="fld"><label>检查时间</label><div class="rng"><input type="date" id="fChk1"><span>~</span><input type="date" id="fChk2"></div></div>
+      <div class="fld"><label>计算时间</label><div class="rng"><input type="date" id="fCal1" value="2026-11-25"><span>~</span><input type="date" id="fCal2" value="2026-12-10"></div></div>
       <div class="fld"><label>&nbsp;</label><div style="height:30px"></div></div>
     </div>
 
@@ -216,11 +232,9 @@ tbody tr:last-child td{border-bottom:none}
       <table>
         <colgroup><col style="width:48px"><col style="width:190px"><col style="width:118px"><col style="width:118px">
           <col style="width:110px"><col style="width:86px"><col style="width:150px"><col style="width:150px"><col style="width:160px"></colgroup>
-        <thead>
-          <tr><th><input type="checkbox" class="cbx" id="pgAll" title="全选"></th>
-            <th>机构名称</th><th>患者号</th><th>检查号</th><th>姓名</th><th>影像类型</th>
-            <th>检查时间</th><th>计算时间</th><th>操作</th></tr>
-        </thead>
+        <thead><tr><th><input type="checkbox" class="cbx" id="pgAll" title="全选"></th>
+          <th>机构名称</th><th>患者号</th><th>检查号</th><th>姓名</th><th>影像类型</th>
+          <th>检查时间</th><th>计算时间</th><th>操作</th></tr></thead>
         <tbody id="pgBody"></tbody>
       </table>
       <div class="page">
@@ -235,11 +249,11 @@ tbody tr:last-child td{border-bottom:none}
   </main>
 </div>
 
-<!-- 弹窗一 -->
+<!-- 弹窗一：请选择计算类型（算法多选） -->
 <div class="mask" id="mkType">
   <div class="dlg" id="dlgType" role="dialog" aria-modal="true" aria-labelledby="tType">
-    <div class="dh"><h3 id="tType">请选择计算类型</h3><button class="x" data-close="mkType" aria-label="关闭">×</button></div>
-    <div class="dbody">
+    <div class="dh"><h3 id="tType">请选择计算类型</h3><button class="x" data-close="mkType">×</button></div>
+    <div class="dbody1">
       <div class="trow1">
         <input type="radio" class="radio" name="mode" id="mAuto"><label for="mAuto" style="cursor:pointer">自动匹配</label>
         <span class="cnt" id="typeCnt">已勾选 0 条</span>
@@ -255,35 +269,53 @@ tbody tr:last-child td{border-bottom:none}
         <div class="bd" id="toolRows"></div>
       </div>
     </div>
-    <div class="dfoot"><span class="sp"></span>
-      <button class="db" data-close="mkType">关闭</button>
-      <button class="db pri" id="btnTypeOk" disabled>确认</button>
+    <div class="dfoot">
+      <span class="sbar" id="typeSum">已选 <b>3</b> 张影像</span>
+      <span class="sp"></span>
+      <button class="db" data-close="mkType">取消</button>
+      <button class="db" id="btnSeqCfg">序列设置</button>
+      <button class="db pri" id="btnTypeOk" disabled>确认计算</button>
     </div>
   </div>
 </div>
 
-<!-- 弹窗二 -->
+<!-- 弹窗二：序列选择（多影像） -->
 <div class="mask" id="mkSeq">
   <div class="dlg" id="dlgSeq" role="dialog" aria-modal="true" aria-labelledby="tSeq">
-    <div class="dh"><h3 id="tSeq">序列选择</h3><button class="x" data-close="mkSeq" aria-label="关闭">×</button></div>
-    <div class="dbody">
-      <div class="study" id="studyInfo"></div>
-      <div class="sw">
-        <table>
-          <colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
-          <thead><tr>
-            <th><input type="checkbox" class="cbx" id="seqAll" title="全选"></th>
-            <th>DICOM标签</th><th>模态</th><th>SID</th><th class="num" style="text-align:right">层厚(mm)</th><th class="num" style="text-align:right">张数</th>
-          </tr></thead>
-          <tbody id="seqBody"></tbody>
-        </table>
+    <div class="dh"><h3 id="tSeq">序列选择</h3><button class="x" data-close="mkSeq">×</button></div>
+    <div class="dbody2">
+      <div class="rail">
+        <div class="rh">已选影像 <em id="railN">0</em></div>
+        <div class="rb" id="railBody"></div>
+        <div class="rf"><input type="checkbox" class="cbx" id="railAll"> 全部影像</div>
+      </div>
+      <div class="pane">
+        <div class="ph" id="paneHead"></div>
+        <div class="chips">
+          <button class="chip" data-rule="scout">排除定位像</button>
+          <button class="chip" data-rule="sr">排除 SR 剂量报告</button>
+          <button class="chip" data-rule="thin">仅保留层厚 ≤ 1.25 mm</button>
+          <span class="sp"></span>
+          <a class="lk" id="lkAll">全选</a><a class="lk" id="lkNone">全不选</a>
+        </div>
+        <div class="tbl">
+          <div class="tb">
+            <table>
+              <colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup>
+              <thead><tr><th><input type="checkbox" class="cbx" id="seqAll"></th><th>DICOM标签</th><th>模态</th>
+                <th>SID</th><th class="num">层厚(mm)</th><th class="num">张数</th></tr></thead>
+              <tbody id="seqBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
     <div class="dfoot">
-      <span class="sbar">已选 <b id="seqSelN">0</b> 个序列 <i>·</i> 共 <b id="seqSelImg">0</b> 张</span>
+      <span class="sbar" id="seqSum"></span>
       <span class="sp"></span>
+      <button class="db link" id="btnApplyAll">应用到全部影像</button>
       <button class="db" data-close="mkSeq">取消</button>
-      <button class="db pri" id="btnSeqOk" disabled>确认</button>
+      <button class="db pri" id="btnSeqOk">确认</button>
     </div>
   </div>
 </div>
@@ -291,6 +323,7 @@ tbody tr:last-child td{border-bottom:none}
 <div id="toast"></div>
 
 <script>
+/* ================= 数据 ================= */
 var TOOLS = [
   {n:'胃癌CT健康评估', v:'达摩院'},{n:'胰腺癌CT健康评估', v:'达摩院'},{n:'肝癌CT健康评估', v:'达摩院'},
   {n:'食管癌CT健康评估', v:'达摩院'},{n:'结直肠癌CT健康评估', v:'达摩院'},{n:'急性主动脉综合症CT健康评估', v:'达摩院'},
@@ -300,38 +333,78 @@ var TOOLS = [
   {n:'CT胸部肺结节辅助诊断', v:'推想'},{n:'CT胸部肺炎辅助诊断', v:'推想'},{n:'CTA冠状动脉辅助诊断', v:'推想'}
 ];
 
-var STUDY = {no:'2610220201', name:'DAI LE XUAN', date:'2026/10/22'};
-var SEQS = [
-  {tag:'01_ScoutSeqZH序列信息----1',         mod:'CT', sid:'101',  th:1.00, n:2},
-  {tag:'02_ChestLungSeqZH序列信息----201',    mod:'CT', sid:'201',  th:5.00, n:67},
-  {tag:'03_ChestMedSeqZH序列信息----202',     mod:'CT', sid:'202',  th:5.00, n:67},
-  {tag:'04_ChestLungThinSeqZH序列信息----203',mod:'CT', sid:'203',  th:1.00, n:333},
-  {tag:'05_ChestMedThinSeqZH序列信息----204', mod:'CT', sid:'204',  th:1.00, n:333},
-  {tag:'06_DoseReport序列信息----10001',      mod:'SR', sid:'10001',th:1.00, n:1}
-];
-
 var ORG = '江西一脉阳光集团股份有限公司';
 var ROWS = [
-  {org:ORG, pat:'P2610220081', no:'2610220201', name:'DAI LE XUAN', mod:'CT', chk:'2026-10-22 10:21:08', cal:['2026-12-10 10:22:38','2026-12-10 10:23:08']},
+  {org:ORG, pat:'P2610220081', no:'2610220201', name:'DAI LE XUAN',  mod:'CT', chk:'2026-10-22 10:21:08', cal:['2026-12-10 10:22:38','2026-12-10 10:23:08']},
   {org:ORG, pat:'P2607310043', no:'R2607310081', name:'YU ZHEN SHAN', mod:'CT', chk:'2026-07-31 08:11:08', cal:['2026-12-08 17:38:30','2026-12-08 17:38:39']},
-  {org:ORG, pat:'P2611020224', no:'2611020224', name:'WU JIA YI',   mod:'CT', chk:'2026-11-02 09:04:12', cal:['2026-12-09 14:02:11']},
-  {org:ORG, pat:'P2611010087', no:'2611010087', name:'CHEN ZI HAN', mod:'MR', chk:'2026-11-01 15:32:40', cal:['2026-12-09 11:20:03','2026-12-09 11:26:47']},
-  {org:ORG, pat:'P2610280310', no:'2610280310', name:'LIN YU XUAN', mod:'CT', chk:'2026-10-28 08:47:19', cal:['2026-12-05 16:44:52']},
-  {org:ORG, pat:'P2610150062', no:'2610150062', name:'HUANG SHU MIN',mod:'CT',chk:'2026-10-15 13:05:33', cal:['2026-12-04 09:18:20']},
-  {org:ORG, pat:'P2610090118', no:'2610090118', name:'ZHAO YI FAN', mod:'DR', chk:'2026-10-09 10:12:58', cal:[]},
-  {org:ORG, pat:'P2609280233', no:'2609280233', name:'SUN KE XIN',  mod:'CT', chk:'2026-09-28 11:29:04', cal:['2026-12-01 15:07:41','2026-12-01 15:09:12']},
-  {org:ORG, pat:'P2609200071', no:'2609200071', name:'ZHOU MENG QI',mod:'MR', chk:'2026-09-20 09:55:26', cal:['2026-11-30 10:41:05']},
-  {org:ORG, pat:'P2609120155', no:'2609120155', name:'GUO HAO RAN', mod:'CT', chk:'2026-09-12 16:03:47', cal:['2026-11-28 13:22:59']}
+  {org:ORG, pat:'P2611020224', no:'2611020224', name:'WU JIA YI',    mod:'CT', chk:'2026-11-02 09:04:12', cal:['2026-12-09 14:02:11']},
+  {org:ORG, pat:'P2611010087', no:'2611010087', name:'CHEN ZI HAN',  mod:'MR', chk:'2026-11-01 15:32:40', cal:['2026-12-09 11:20:03','2026-12-09 11:26:47']},
+  {org:ORG, pat:'P2610280310', no:'2610280310', name:'LIN YU XUAN',  mod:'CT', chk:'2026-10-28 08:47:19', cal:['2026-12-05 16:44:52']},
+  {org:ORG, pat:'P2610150062', no:'2610150062', name:'HUANG SHU MIN',mod:'CT', chk:'2026-10-15 13:05:33', cal:['2026-12-04 09:18:20']},
+  {org:ORG, pat:'P2610090118', no:'2610090118', name:'ZHAO YI FAN',  mod:'DR', chk:'2026-10-09 10:12:58', cal:[]},
+  {org:ORG, pat:'P2609280233', no:'2609280233', name:'SUN KE XIN',   mod:'CT', chk:'2026-09-28 11:29:04', cal:['2026-12-01 15:07:41','2026-12-01 15:09:12']},
+  {org:ORG, pat:'P2609200071', no:'2609200071', name:'ZHOU MENG QI', mod:'MR', chk:'2026-09-20 09:55:26', cal:['2026-11-30 10:41:05']},
+  {org:ORG, pat:'P2609120155', no:'2609120155', name:'GUO HAO RAN',  mod:'CT', chk:'2026-09-12 16:03:47', cal:['2026-11-28 13:22:59']}
 ];
 
-var S = {tool:null, mode:'manual', sel:{}, total:174, page:1, size:10};
+/* 每个检查的序列；未列出的行按 CT 通用序列生成 */
+var SERIES_MAP = {
+  '2610220201': [
+    {tag:'01_ScoutSeqZH序列信息----1',          mod:'CT', sid:'101',  th:1.00, n:2,   scout:true},
+    {tag:'02_ChestLungSeqZH序列信息----201',     mod:'CT', sid:'201',  th:5.00, n:67},
+    {tag:'03_ChestMedSeqZH序列信息----202',      mod:'CT', sid:'202',  th:5.00, n:67},
+    {tag:'04_ChestLungThinSeqZH序列信息----203', mod:'CT', sid:'203',  th:1.00, n:333},
+    {tag:'05_ChestMedThinSeqZH序列信息----204',  mod:'CT', sid:'204',  th:1.00, n:333},
+    {tag:'06_DoseReport序列信息----10001',       mod:'SR', sid:'10001',th:1.00, n:1,   sr:true}
+  ],
+  'R2607310081': [
+    {tag:'01_ScoutSeqZH序列信息----1',          mod:'CT', sid:'101',  th:1.00, n:2,   scout:true},
+    {tag:'02_ChestLungSeqZH序列信息----201',     mod:'CT', sid:'201',  th:5.00, n:70},
+    {tag:'03_ChestMedSeqZH序列信息----202',      mod:'CT', sid:'202',  th:5.00, n:70},
+    {tag:'04_ChestLungThinSeqZH序列信息----203', mod:'CT', sid:'203',  th:1.00, n:320},
+    {tag:'05_ChestMedThinSeqZH序列信息----204',  mod:'CT', sid:'204',  th:1.00, n:320},
+    {tag:'06_DoseReport序列信息----10001',       mod:'SR', sid:'10001',th:1.00, n:1,   sr:true}
+  ],
+  '2611020224': [
+    {tag:'01_ScoutSeqZH序列信息----1',          mod:'CT', sid:'101',  th:1.00, n:2,   scout:true},
+    {tag:'02_ChestLungSeqZH序列信息----201',     mod:'CT', sid:'201',  th:5.00, n:65},
+    {tag:'03_ChestMedSeqZH序列信息----202',      mod:'CT', sid:'202',  th:5.00, n:65},
+    {tag:'04_ChestLungThinSeqZH序列信息----203', mod:'CT', sid:'203',  th:1.00, n:300},
+    {tag:'05_ChestMedThinSeqZH序列信息----204',  mod:'CT', sid:'204',  th:1.00, n:300},
+    {tag:'06_ChestPostSeqZH序列信息----205',     mod:'CT', sid:'205',  th:1.00, n:40},
+    {tag:'07_DoseReport序列信息----10001',       mod:'SR', sid:'10001',th:1.00, n:1,   sr:true}
+  ]
+};
+function seriesFor(studyNo){
+  if (SERIES_MAP[studyNo]) return SERIES_MAP[studyNo];
+  return [
+    {tag:'01_ScoutSeqZH序列信息----1',          mod:'CT', sid:'101',  th:1.00, n:2,   scout:true},
+    {tag:'02_LungSeqZH序列信息----201',          mod:'CT', sid:'201',  th:5.00, n:60},
+    {tag:'03_MedSeqZH序列信息----202',           mod:'CT', sid:'202',  th:5.00, n:60},
+    {tag:'04_LungThinSeqZH序列信息----203',      mod:'CT', sid:'203',  th:1.00, n:280},
+    {tag:'05_DoseReport序列信息----10001',       mod:'SR', sid:'10001',th:1.00, n:1,   sr:true}
+  ];
+}
+
+/* ================= 状态 ================= */
+var S = {
+  tools: [],            /* 已选算法 */
+  mode: 'manual',       /* manual | auto */
+  imgIds: [],           /* 参与补发的行索引（左栏顺序） */
+  sel: {},              /* {studyNo: {seriesIdx: true}} */
+  rules: {},            /* {studyNo: {scout:bool, sr:bool, thin:bool}} */
+  cur: null,            /* 当前影像 studyNo */
+  off: {},              /* 被取消参与的 studyNo */
+  total: 174, page: 1, size: 10
+};
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);
-  t._h=setTimeout(function(){t.classList.remove('show')},2200)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},2400)}
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function studyOf(idx){return ROWS[idx]}
 
-/* 列表 */
+/* ================= 列表 ================= */
 function renderList(){
   $('pgBody').innerHTML = ROWS.map(function(r,i){
     var cal = r.cal.length ? r.cal.map(function(t){return '<span>'+esc(t)+'</span>'}).join('') : '<span style="color:#BFBFBF">—</span>';
@@ -344,26 +417,21 @@ function renderList(){
       '<td><a class="lnk" href="javascript:;">查看</a><a class="lnk" href="javascript:;">原始影像</a></td></tr>';
   }).join('');
   $('pgCount').textContent = '共 ' + S.total + ' 条';
-  renderPager();
-  syncPageSel();
+  renderPager(); syncPageSel();
 }
 function renderPager(){
-  var pages = Math.ceil(S.total / S.size);
-  var html = '<button class="pn dis">‹</button>';
-  var cur = S.page, list = [];
-  if (pages <= 7) { for (var i=1;i<=pages;i++) list.push(i); }
+  var pages = Math.ceil(S.total/S.size), cur = S.page, html = '<button class="pn dis">‹</button>', list = [];
+  if (pages <= 7){ for (var i=1;i<=pages;i++) list.push(i); }
   else {
-    list = [1,2,3,4,5,6];
-    if (cur > 6) { list = [1,cur-1,cur,cur+1]; html += '<button class="pn" data-p="1">1</button><span class="pmore">…</span>'; }
-    list.forEach(function(p){
-      if (p<1||p>pages) return;
-      html += '<button class="pn'+(p===cur?' on':'')+'" data-p="'+p+'">'+p+'</button>';
-    });
+    if (cur > 6){
+      list = [1, cur-1, cur, cur+1];
+      html += '<button class="pn" data-p="1">1</button><span class="pmore">…</span>';
+    } else list = [1,2,3,4,5,6];
+    list.forEach(function(p){ if (p>=1 && p<=pages) html += '<button class="pn'+(p===cur?' on':'')+'" data-p="'+p+'">'+p+'</button>'; });
     if (cur < pages-1) html += '<span class="pmore">…</span>';
-    if (cur < pages) html += '<button class="pn'+(pages===cur?' on':'')+'" data-p="'+pages+'">'+pages+'</button>';
+    html += '<button class="pn'+(pages===cur?' on':'')+'" data-p="'+pages+'">'+pages+'</button>';
     html += '<button class="pn">›</button>';
-    $('pNums').innerHTML = html.replace('›','›');
-    return;
+    $('pNums').innerHTML = html; return;
   }
   list.forEach(function(p){ html += '<button class="pn'+(p===cur?' on':'')+'" data-p="'+p+'">'+p+'</button>' });
   html += '<button class="pn">›</button>';
@@ -377,17 +445,17 @@ function syncPageSel(){
   $('pgAll').indeterminate = n>0 && n<boxes.length;
 }
 
-/* 计算类型 */
+/* ================= 弹窗一：算法多选 ================= */
 function toolRowsHTML(){
   var kw = ($('fTool').value||'').trim().toLowerCase(), vd = $('fVendor').value;
   var list = TOOLS.filter(function(t){
-    if (vd && t.v !== vd && vd !== '') return false;
+    if (vd && t.v !== vd) return false;
     if (kw && (t.n+'（'+t.v+'）').toLowerCase().indexOf(kw)<0) return false;
     return true;
   });
   if (!list.length) return '<div class="empty">没有符合条件的 AI 工具</div>';
   return list.map(function(t){
-    var key = t.n+'|'+t.v, on = S.tool && (S.tool.n+'|'+S.tool.v)===key;
+    var key = t.n+'|'+t.v, on = S.tools.some(function(x){return x.key===key});
     return '<div class="it"><label><input type="checkbox" class="cbx tcbx" data-key="'+esc(key)+'"'+(on?' checked':'')+'>'+
       '<span title="'+esc(t.n)+'（'+esc(t.v)+'）">'+esc(t.n)+'（'+esc(t.v)+'）</span></label>'+
       '<span class="vd">'+esc(t.v)+'</span></div>';
@@ -395,128 +463,256 @@ function toolRowsHTML(){
 }
 function renderTools(){
   $('toolRows').innerHTML = toolRowsHTML();
-  $('typeCnt').textContent = '已勾选 ' + (S.mode==='auto' ? selectedRows().length : (S.tool?1:0)) + ' 条';
+  $('typeCnt').textContent = '已勾选 ' + (S.mode==='auto' ? 1 : S.tools.length) + ' 条';
   $('toolBox').classList.toggle('dis', S.mode==='auto');
-  $('btnTypeOk').disabled = S.mode==='auto' ? false : !S.tool;
+  $('btnTypeOk').disabled = S.mode==='auto' ? false : S.tools.length===0;
+  var n = selectedRows().length;
+  $('typeSum').innerHTML = '已选 <b>'+n+'</b> 张影像' + (S.tools.length?(' · <b>'+S.tools.length+'</b> 个算法'):'');
 }
-function openType(){ S.mode='manual'; $('mAuto').checked=false; renderTools(); $('mkType').classList.add('show') }
+function paintTools(){
+  [].slice.call(document.querySelectorAll('#toolRows .tcbx')).forEach(function(cb){
+    var on = S.tools.some(function(t){ return t.key === cb.dataset.key });
+    if (cb.checked !== on) cb.checked = on;
+  });
+  $('typeCnt').textContent = '已勾选 ' + (S.mode==='auto' ? 1 : S.tools.length) + ' 条';
+  $('toolBox').classList.toggle('dis', S.mode==='auto');
+  $('btnTypeOk').disabled = S.mode==='auto' ? false : S.tools.length===0;
+  var n = selectedRows().length;
+  $('typeSum').innerHTML = '已选 <b>'+n+'</b> 张影像' + (S.tools.length?(' · <b>'+S.tools.length+'</b> 个算法'):'');
+}
+function openType(){
+  S.mode='manual'; $('mAuto').checked=false;
+  S.tools = S.tools.filter(function(t){return true});
+  renderTools(); $('mkType').classList.add('show');
+}
 
-/* 序列 */
-function renderStudy(){
-  var total = SEQS.reduce(function(a,b){return a+b.n},0);
-  $('studyInfo').innerHTML =
-    '<span><span class="k">检查号</span> <b>'+esc(STUDY.no)+'</b></span>'+
-    '<span><span class="k">姓名</span> <b>'+esc(STUDY.name)+'</b></span>'+
-    '<span><span class="k">检查日期</span> <b>'+esc(STUDY.date)+'</b></span>'+
-    '<span><span class="k">序列个数</span> <b>'+SEQS.length+'</b></span>'+
-    '<span><span class="k">总图像张数</span> <b>'+total+'</b></span>';
+/* ================= 弹窗二：多影像序列 ================= */
+/* 序列匹配键：去掉序号前缀（01_/07_）与“序列信息”后缀，只按协议名匹配 */
+function normTag(tag){
+  return String(tag).replace(/^\d+_/, '').split('序列信息')[0].trim().toUpperCase();
 }
-function renderSeqs(){
-  renderStudy();
-  $('seqBody').innerHTML = SEQS.map(function(s,i){
-    var on = !!S.sel[i];
+function initSeqState(){
+  S.imgIds = selectedRows().map(function(i){return ROWS[i].no});
+  S.cur = S.imgIds[0] || null;
+  S.sel = {}; S.rules = {}; S.off = {};
+  S.imgIds.forEach(function(no){
+    S.sel[no] = {}; S.rules[no] = {scout:false, sr:false, thin:false};
+    seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
+  });
+}
+function activeIds(){ return S.imgIds.filter(function(no){ return !S.off[no] }) }
+function selCount(no){
+  var st = S.sel[no] || {}, n = 0;
+  Object.keys(st).forEach(function(k){ if (st[k]) n++ });
+  return n;
+}
+function selImgs(no){
+  var st = S.sel[no] || {}, total = 0;
+  Object.keys(st).forEach(function(k){ if (st[k]) total += seriesFor(no)[+k].n });
+  return total;
+}
+function totals(){
+  var ids = activeIds(), series = 0, imgs = 0;
+  ids.forEach(function(no){ series += selCount(no); imgs += selImgs(no) });
+  var tools = S.mode==='auto' ? 1 : S.tools.length;
+  return {ids:ids.length, tools:tools, tasks: ids.length*tools, series:series, imgs:imgs};
+}
+function renderRail(){
+  var t = totals();
+  $('railN').textContent = activeIds().length;
+  $('railBody').innerHTML = S.imgIds.map(function(no){
+    var r = ROWS.filter(function(x){return x.no===no})[0];
+    var sel = selCount(no), all = seriesFor(no).length;
+    var off = !!S.off[no];
+    return '<div class="imgrow'+(no===S.cur?' on':'')+(sel===0||off?' no':'')+'" data-no="'+esc(no)+'">'+
+      '<input type="checkbox" class="cbx imgcbx" data-no="'+esc(no)+'"'+(off?'':' checked')+'>'+
+      '<span class="t" data-no="'+esc(no)+'">'+
+        '<b>'+esc(r.no)+'</b>'+
+        '<span>'+esc(r.name)+' · '+esc(r.chk.slice(0,10))+'</span>'+
+        '<span class="n">'+esc(r.mod)+' · '+all+' 序列 · 已选 '+sel+'</span>'+
+      '</span></div>';
+  }).join('');
+  $('railAll').checked = S.imgIds.length>0 && activeIds().length===S.imgIds.length;
+  $('railAll').indeterminate = activeIds().length>0 && activeIds().length<S.imgIds.length;
+  $('seqSum').innerHTML = '<b>'+t.ids+'</b> 张影像 <i>×</i> <b>'+t.tools+'</b> 个算法 <i>→</i> <b>'+t.tasks+'</b> 个任务 <i>·</i> 已选 <b>'+t.series+'</b> 个序列 <i>·</i> 共 <b>'+fmt(t.imgs)+'</b> 张';
+  $('btnSeqOk').disabled = t.tasks===0 || t.series===0;
+}
+function renderPane(){
+  var no = S.cur;
+  if (!no){ $('paneHead').innerHTML='<span class="empty">未选择影像</span>'; $('seqBody').innerHTML=''; return; }
+  var r = ROWS.filter(function(x){return x.no===no})[0];
+  var list = seriesFor(no), total = list.reduce(function(a,b){return a+b.n},0);
+  $('paneHead').innerHTML = '<b>'+esc(r.no)+'</b><span>'+esc(r.name)+'</span><span class="typ">'+esc(r.mod)+'</span>'+
+    '<span class="r">序列 '+list.length+' · 总张数 '+total+'</span>';
+  var rules = S.rules[no] || {};
+  [].slice.call(document.querySelectorAll('.chip')).forEach(function(c){
+    c.classList.toggle('on', !!rules[c.dataset.rule]);
+  });
+  $('seqBody').innerHTML = list.map(function(s,i){
+    var on = !!(S.sel[no] && S.sel[no][i]);
     return '<tr class="'+(on?'on':'')+'" data-i="'+i+'">'+
       '<td><input type="checkbox" class="cbx scbx" data-i="'+i+'"'+(on?' checked':'')+'></td>'+
       '<td><div class="dt" title="'+esc(s.tag)+'">'+esc(s.tag)+'</div></td>'+
       '<td><span class="typ">'+esc(s.mod)+'</span></td>'+
-      '<td>'+esc(s.sid)+'</td>'+
-      '<td class="num">'+s.th.toFixed(2)+'</td><td class="num">'+s.n+'</td></tr>';
+      '<td>'+esc(s.sid)+'</td><td class="num">'+s.th.toFixed(2)+'</td><td class="num">'+s.n+'</td></tr>';
   }).join('');
-  syncSeqSel();
+  var sel = selCount(no);
+  $('seqAll').checked = sel>0 && sel===list.length;
+  $('seqAll').indeterminate = sel>0 && sel<list.length;
 }
 function paintSeq(){
+  var no = S.cur, list = seriesFor(no);
   [].slice.call(document.querySelectorAll('#seqBody tr')).forEach(function(tr){
-    var i=+tr.dataset.i, on=!!S.sel[i];
-    if (tr.classList.contains('on')!==on) tr.classList.toggle('on', on);
-    var cb=tr.querySelector('.scbx'); if (cb && cb.checked!==on) cb.checked=on;
+    var i=+tr.dataset.i, on = !!(S.sel[no] && S.sel[no][i]);
+    tr.classList.toggle('on', on);
+    var cb = tr.querySelector('.scbx'); if (cb && cb.checked!==on) cb.checked = on;
   });
-  syncSeqSel();
+  var sel = selCount(no);
+  $('seqAll').checked = sel>0 && sel===list.length;
+  $('seqAll').indeterminate = sel>0 && sel<list.length;
+  renderRail();
 }
-function syncSeqSel(){
-  var ids = Object.keys(S.sel).filter(function(k){return S.sel[k]});
-  var imgs = ids.reduce(function(a,k){return a+SEQS[k].n},0);
-  $('seqSelN').textContent = ids.length;
-  $('seqSelImg').textContent = imgs;
-  $('btnSeqOk').disabled = ids.length===0;
-  var all=$('seqAll');
-  all.checked = ids.length>0 && ids.length===SEQS.length;
-  all.indeterminate = ids.length>0 && ids.length<SEQS.length;
+function openSeq(){
+  initSeqState();
+  renderRail(); renderPane();
+  $('mkSeq').classList.add('show');
 }
-function openSeq(){ S.sel={}; renderSeqs(); $('mkSeq').classList.add('show') }
+function applyRules(no){
+  var rules = S.rules[no], list = seriesFor(no), out = {};
+  list.forEach(function(s,i){
+    var keep = true;
+    if (rules.scout && s.scout) keep = false;
+    if (rules.sr && s.sr) keep = false;
+    if (rules.thin && s.th > 1.25) keep = false;
+    if (keep) out[i] = true;
+  });
+  S.sel[no] = out;
+}
 
-/* 事件 */
+/* ================= 提交 ================= */
+function submit(withSeq){
+  var ids = selectedRows().map(function(i){return ROWS[i].no});
+  var tools = S.mode==='auto' ? 1 : S.tools.length;
+  if (!ids.length || !tools) return;
+  if (!withSeq){
+    var series = 0, imgs = 0;
+    ids.forEach(function(no){ var l=seriesFor(no); series+=l.length; imgs+=l.reduce(function(a,b){return a+b.n},0) });
+    $('mkType').classList.remove('show');
+    toast('已提交：'+ids.length+' 张影像 × '+tools+' 个算法 = '+(ids.length*tools)+' 个任务 · '+series+' 个序列 · '+fmt(imgs)+' 张');
+    return;
+  }
+  var t = totals();
+  $('mkSeq').classList.remove('show'); $('mkType').classList.remove('show');
+  toast('已提交：'+t.ids+' 张影像 × '+t.tools+' 个算法 = '+t.tasks+' 个任务 · '+t.series+' 个序列 · '+fmt(t.imgs)+' 张');
+}
+
+/* ================= 事件 ================= */
 $('fTool').addEventListener('input', function(){var t=this;clearTimeout(t._h);t._h=setTimeout(renderTools,200)});
 $('fVendor').addEventListener('change', renderTools);
-$('mAuto').addEventListener('change', function(){ S.mode=this.checked?'auto':'manual'; if(S.mode==='auto') S.tool=null; renderTools() });
+$('mAuto').addEventListener('change', function(){ S.mode=this.checked?'auto':'manual'; if(S.mode==='auto') S.tools=[]; renderTools() });
+
 document.addEventListener('change', function(e){
-  if (e.target.classList.contains('tcbx')){
-    var p=e.target.dataset.key.split('|'); S.tool={n:p[0],v:p[1]}; renderTools(); return;
+  var el = e.target;
+  if (el.classList.contains('tcbx')){
+    var key = el.dataset.key, p = key.split('|');
+    if (el.checked) S.tools.push({key:key, n:p[0], v:p[1]});
+    else S.tools = S.tools.filter(function(x){return x.key!==key});
+    paintTools(); return;
   }
-  if (e.target.classList.contains('scbx')){
-    var i=+e.target.dataset.i;
-    if (e.target.checked) S.sel[i]=true; else delete S.sel[i];
+  if (el.classList.contains('scbx')){
+    var i = +el.dataset.i;
+    if (el.checked) S.sel[S.cur][i] = true; else delete S.sel[S.cur][i];
     paintSeq(); return;
   }
-  if (e.target.classList.contains('rcbx')){ syncPageSel(); return; }
+  if (el.classList.contains('imgcbx')){
+    var no = el.dataset.no;
+    if (el.checked) delete S.off[no]; else S.off[no] = true;
+    renderRail(); return;
+  }
+  if (el.classList.contains('rcbx')){ syncPageSel(); return; }
 });
+
 document.addEventListener('click', function(e){
-  var tr = e.target.closest('#seqBody tr');
-  if (tr && !e.target.classList.contains('scbx')){
-    var i=+tr.dataset.i;
-    if (S.sel[i]) delete S.sel[i]; else S.sel[i]=true;
+  var chip = e.target.closest('.chip');
+  if (chip){
+    var r = chip.dataset.rule, no = S.cur;
+    S.rules[no][r] = !S.rules[no][r];
+    applyRules(no); paintSeq(); renderPane(); return;
+  }
+  var rowT = e.target.closest('#seqBody tr');
+  if (rowT && !e.target.classList.contains('scbx')){
+    var i = +rowT.dataset.i;
+    if (S.sel[S.cur][i]) delete S.sel[S.cur][i]; else S.sel[S.cur][i] = true;
     paintSeq(); return;
   }
+  var t = e.target.closest('.imgrow .t');
+  if (t){ S.cur = t.dataset.no; renderRail(); renderPane(); return; }
   var c = e.target.closest('[data-close]');
   if (c){ $(c.dataset.close).classList.remove('show'); return; }
   var pn = e.target.closest('.pn[data-p]');
   if (pn){ S.page = +pn.dataset.p; $('pgJump').value = S.page; renderPager(); }
 });
+
 $('seqAll').addEventListener('change', function(){
-  var on=this.checked; S.sel={};
-  if (on) SEQS.forEach(function(s,i){S.sel[i]=true});
-  paintSeq();
+  var on = this.checked, no = S.cur;
+  if (on) seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
+  else S.sel[no] = {};
+  paintSeq(); renderPane();
 });
+$('lkAll').addEventListener('click', function(){ seriesFor(S.cur).forEach(function(s,i){ S.sel[S.cur][i]=true }); paintSeq(); renderPane() });
+$('lkNone').addEventListener('click', function(){ S.sel[S.cur] = {}; paintSeq(); renderPane() });
+$('railAll').addEventListener('change', function(){
+  var on = this.checked;
+  S.off = {};
+  if (!on) S.imgIds.forEach(function(no){ S.off[no]=true });
+  renderRail();
+});
+
+$('btnApplyAll').addEventListener('click', function(){
+  var curNo = S.cur, curSel = S.sel[curNo] || {};
+  var keys = {};
+  Object.keys(curSel).forEach(function(k){ if (curSel[k]) keys[normTag(seriesFor(curNo)[+k].tag)] = true });
+  var hit = 0, miss = 0;
+  activeIds().forEach(function(no){
+    if (no === curNo) return;
+    var list = seriesFor(no), any = false, out = {};
+    list.forEach(function(s,i){
+      if (keys[normTag(s.tag)]) { out[i] = true; any = true }
+    });
+    if (any){ S.sel[no] = out; hit++ } else { miss++ }
+  });
+  renderRail();
+  toast('已套用到 '+hit+' 张影像' + (miss?(' · '+miss+' 张无匹配序列，请单独设置'):''));
+});
+
 $('btnAI').addEventListener('click', function(){
   if (!selectedRows().length){ toast('请先选择需要计算的诊断记录'); return; }
   openType();
 });
+$('btnSeqCfg').addEventListener('click', function(){
+  if (S.mode!=='auto' && !S.tools.length){ toast('请选择 AI 工具'); return; }
+  openSeq();
+});
 $('btnTypeOk').addEventListener('click', function(){
-  var tool = S.mode==='auto' ? {n:'自动匹配', v:'—'} : S.tool;
-  if (!tool){ toast('请选择 AI 工具'); return; }
-  $('mkType').classList.remove('show');
-  setTimeout(openSeq, 60);
+  if (S.mode!=='auto' && !S.tools.length){ toast('请选择 AI 工具'); return; }
+  submit(false);
 });
-$('btnSeqOk').addEventListener('click', function(){
-  var ids = Object.keys(S.sel).filter(function(k){return S.sel[k]});
-  if (!ids.length) return;
-  var imgs = ids.reduce(function(a,k){return a+SEQS[k].n},0);
-  var tool = S.mode==='auto' ? '自动匹配' : (S.tool?S.tool.n:'—');
-  var n = selectedRows().length;
-  $('mkSeq').classList.remove('show');
-  toast(tool + ' 已提交：' + n + ' 条记录 · ' + ids.length + ' 个序列 · ' + imgs + ' 张');
-});
+$('btnSeqOk').addEventListener('click', function(){ submit(true) });
+
 $('pgAll').addEventListener('change', function(){
   var on=this.checked;
   [].slice.call(document.querySelectorAll('.rcbx')).forEach(function(c){c.checked=on});
   syncPageSel();
 });
 $('btnRefresh').addEventListener('click', function(){ toast('已刷新') });
-$('btnReset').addEventListener('click', function(){
-  ['fPat','fStudy','fName'].forEach(function(id){ $(id).value='' });
-  $('fMod').value=''; $('fChk1').value=''; $('fChk2').value='';
-  toast('已重置查询条件');
-});
-$('btnRestore').addEventListener('click', function(){
-  var n=selectedRows().length; toast(n?('已恢复 '+n+' 条'):'请先选择记录');
-});
-$('btnDelete').addEventListener('click', function(){
-  var n=selectedRows().length; toast(n?('已删除 '+n+' 条'):'请先选择记录');
-});
-$('pgSize').addEventListener('change', function(){ S.size = parseInt(this.value); S.page=1; renderPager() });
+$('btnReset').addEventListener('click', function(){ ['fPat','fStudy','fName'].forEach(function(id){$(id).value=''});
+  $('fMod').value=''; $('fChk1').value=''; $('fChk2').value=''; toast('已重置查询条件') });
+$('btnRestore').addEventListener('click', function(){ var n=selectedRows().length; toast(n?'已恢复 '+n+' 条':'请先选择记录') });
+$('btnDelete').addEventListener('click', function(){ var n=selectedRows().length; toast(n?'已删除 '+n+' 条':'请先选择记录') });
+$('pgSize').addEventListener('change', function(){ S.size=parseInt(this.value); S.page=1; renderPager() });
 $('pgJump').addEventListener('change', function(){
-  var p = parseInt(this.value); var pages = Math.ceil(S.total/S.size);
-  if (isNaN(p)||p<1) p=1; if (p>pages) p=pages;
-  this.value = p; S.page = p; renderPager();
+  var p=parseInt(this.value), pages=Math.ceil(S.total/S.size);
+  if (isNaN(p)||p<1) p=1; if (p>pages) p=pages; this.value=p; S.page=p; renderPager();
 });
 document.addEventListener('keydown', function(e){
   if (e.key!=='Escape') return;
@@ -524,9 +720,9 @@ document.addEventListener('keydown', function(e){
   if ($('mkType').classList.contains('show')) $('mkType').classList.remove('show');
 });
 
-/* init */
+/* 初始化：默认勾选前 3 条，便于演示多影像 */
 renderList();
-document.querySelector('.rcbx').checked = true;
+[].slice.call(document.querySelectorAll('.rcbx')).slice(0,3).forEach(function(c){ c.checked = true });
 syncPageSel();
 </script>
 </body>
