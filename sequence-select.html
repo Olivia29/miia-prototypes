@@ -150,10 +150,7 @@ tbody tr:last-child td{border-bottom:none}
 .pane .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line2);border-radius:4px;margin-bottom:10px;font-size:13px}
 .pane .ph b{font-weight:500}
 .pane .ph .r{margin-left:auto;color:var(--ink2);font-size:12px}
-.chips{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.chips .sp{flex:1}
 .sbar .warn{color:#FA8C16}
-.chips .lk{color:var(--pri);font-size:12px;cursor:pointer}
 .tbl{border:1px solid var(--line2);border-radius:4px;display:flex;flex-direction:column;min-height:0;flex:1}
 .tbl .tb{overflow:auto;flex:1}
 .tbl table{table-layout:fixed}
@@ -289,10 +286,6 @@ tbody tr:last-child td{border-bottom:none}
       </div>
       <div class="pane">
         <div class="ph" id="paneHead"></div>
-        <div class="chips">
-          <span class="sp"></span>
-          <a class="lk" id="lkAll">全选</a><a class="lk" id="lkNone">全不选</a>
-        </div>
         <div class="tbl">
           <div class="tb">
             <table>
@@ -538,7 +531,9 @@ function renderPane(){
   if (!no){ $('paneHead').innerHTML='<span class="empty">未选择影像</span>'; $('seqBody').innerHTML=''; return; }
   var r = ROWS.filter(function(x){return x.no===no})[0];
   var list = seriesFor(no), total = list.reduce(function(a,b){return a+b.n},0);
-  $('paneHead').innerHTML = '<b>'+esc(r.no)+'</b><span>'+esc(r.name)+'</span><span class="typ">'+esc(r.mod)+'</span>'+
+  $('paneHead').innerHTML = '<span>患者号：<b>'+esc(r.no)+'</b></span>'+
+    '<span>姓名：<b>'+esc(r.name)+'</b></span>'+
+    '<span class="typ">'+esc(r.mod)+'</span>'+
     '<span class="r">序列 '+list.length+' · 总张数 '+total+'</span>';
   $('seqBody').innerHTML = list.map(function(s,i){
     var on = !!(S.sel[no] && S.sel[no][i]);
@@ -647,8 +642,6 @@ $('seqAll').addEventListener('change', function(){
   else S.sel[no] = {};
   paintSeq(); renderPane();
 });
-$('lkAll').addEventListener('click', function(){ seriesFor(S.cur).forEach(function(s,i){ S.sel[S.cur][i]=true }); paintSeq(); renderPane() });
-$('lkNone').addEventListener('click', function(){ S.sel[S.cur] = {}; paintSeq(); renderPane() });
 $('railAll').addEventListener('change', function(){
   var on = this.checked;
   S.off = {};
