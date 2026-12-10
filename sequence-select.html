@@ -615,13 +615,26 @@ document.addEventListener('change', function(e){
   }
   if (el.classList.contains('scbx')){
     var i = +el.dataset.i;
-    if (el.checked) S.sel[S.cur][i] = true; else delete S.sel[S.cur][i];
+    if (!S.sel[S.cur]) S.sel[S.cur] = {};
+    if (el.checked){
+      S.sel[S.cur][i] = true;
+      delete S.off[S.cur];     /* 勾选序列 → 对应影像自动勾选 */
+    } else {
+      delete S.sel[S.cur][i];
+    }
     paintSeq(); return;
   }
   if (el.classList.contains('imgcbx')){
     var no = el.dataset.no;
-    if (el.checked) delete S.off[no]; else S.off[no] = true;
-    renderRail(); return;
+    if (el.checked){
+      delete S.off[no];
+    } else {
+      S.off[no] = true;
+      S.sel[no] = {};          /* 取消影像勾选 → 该影像序列一并清空 */
+    }
+    renderRail();
+    if (no === S.cur) renderPane();
+    return;
   }
   if (el.classList.contains('rcbx')){ syncPageSel(); return; }
 });
@@ -630,7 +643,9 @@ document.addEventListener('click', function(e){
   var rowT = e.target.closest('#seqBody tr');
   if (rowT && !e.target.classList.contains('scbx')){
     var i = +rowT.dataset.i;
-    if (S.sel[S.cur][i]) delete S.sel[S.cur][i]; else S.sel[S.cur][i] = true;
+    if (!S.sel[S.cur]) S.sel[S.cur] = {};
+    if (S.sel[S.cur][i]) delete S.sel[S.cur][i];
+    else { S.sel[S.cur][i] = true; delete S.off[S.cur]; }   /* 勾选序列 → 影像自动勾选 */
     paintSeq(); return;
   }
   var t = e.target.closest('.imgrow .t');
@@ -643,8 +658,13 @@ document.addEventListener('click', function(e){
 
 $('seqAll').addEventListener('change', function(){
   var on = this.checked, no = S.cur;
-  if (on) seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
-  else S.sel[no] = {};
+  if (!S.sel[no]) S.sel[no] = {};
+  if (on){
+    seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
+    delete S.off[no];          /* 全选序列 → 影像自动勾选 */
+  } else {
+    S.sel[no] = {};
+  }
   paintSeq(); renderPane();
 });
 $('railAll').addEventListener('change', function(){
