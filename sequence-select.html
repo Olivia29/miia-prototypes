@@ -150,10 +150,9 @@ tbody tr:last-child td{border-bottom:none}
 .pane .ph{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--soft);border:1px solid var(--line2);border-radius:4px;margin-bottom:10px;font-size:13px}
 .pane .ph b{font-weight:500}
 .pane .ph .r{margin-left:auto;color:var(--ink2);font-size:12px}
-.chips{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.chip{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:#fff;color:#595959;font-size:12px}
-.chip.on{background:#E6F7FF;border-color:#91D5FF;color:#096DD9}
+.chips{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .chips .sp{flex:1}
+.sbar .warn{color:#FA8C16}
 .chips .lk{color:var(--pri);font-size:12px;cursor:pointer}
 .tbl{border:1px solid var(--line2);border-radius:4px;display:flex;flex-direction:column;min-height:0;flex:1}
 .tbl .tb{overflow:auto;flex:1}
@@ -270,7 +269,6 @@ tbody tr:last-child td{border-bottom:none}
       </div>
     </div>
     <div class="dfoot">
-      <span class="sbar" id="typeSum">已选 <b>3</b> 张影像</span>
       <span class="sp"></span>
       <button class="db" data-close="mkType">取消</button>
       <button class="db" id="btnSeqCfg">序列设置</button>
@@ -292,9 +290,6 @@ tbody tr:last-child td{border-bottom:none}
       <div class="pane">
         <div class="ph" id="paneHead"></div>
         <div class="chips">
-          <button class="chip" data-rule="scout">排除定位像</button>
-          <button class="chip" data-rule="sr">排除 SR 剂量报告</button>
-          <button class="chip" data-rule="thin">仅保留层厚 ≤ 1.25 mm</button>
           <span class="sp"></span>
           <a class="lk" id="lkAll">全选</a><a class="lk" id="lkNone">全不选</a>
         </div>
@@ -313,7 +308,6 @@ tbody tr:last-child td{border-bottom:none}
     <div class="dfoot">
       <span class="sbar" id="seqSum"></span>
       <span class="sp"></span>
-      <button class="db link" id="btnApplyAll">应用到全部影像</button>
       <button class="db" data-close="mkSeq">取消</button>
       <button class="db pri" id="btnSeqOk">确认</button>
     </div>
@@ -392,7 +386,7 @@ var S = {
   mode: 'manual',       /* manual | auto */
   imgIds: [],           /* 参与补发的行索引（左栏顺序） */
   sel: {},              /* {studyNo: {seriesIdx: true}} */
-  rules: {},            /* {studyNo: {scout:bool, sr:bool, thin:bool}} */
+  touched: false,       /* 是否进过序列设置：进了就按影像选择提交 */
   cur: null,            /* 当前影像 studyNo */
   off: {},              /* 被取消参与的 studyNo */
   total: 174, page: 1, size: 10
@@ -466,8 +460,6 @@ function renderTools(){
   $('typeCnt').textContent = '已勾选 ' + (S.mode==='auto' ? 1 : S.tools.length) + ' 条';
   $('toolBox').classList.toggle('dis', S.mode==='auto');
   $('btnTypeOk').disabled = S.mode==='auto' ? false : S.tools.length===0;
-  var n = selectedRows().length;
-  $('typeSum').innerHTML = '已选 <b>'+n+'</b> 张影像' + (S.tools.length?(' · <b>'+S.tools.length+'</b> 个算法'):'');
 }
 function paintTools(){
   [].slice.call(document.querySelectorAll('#toolRows .tcbx')).forEach(function(cb){
@@ -477,8 +469,6 @@ function paintTools(){
   $('typeCnt').textContent = '已勾选 ' + (S.mode==='auto' ? 1 : S.tools.length) + ' 条';
   $('toolBox').classList.toggle('dis', S.mode==='auto');
   $('btnTypeOk').disabled = S.mode==='auto' ? false : S.tools.length===0;
-  var n = selectedRows().length;
-  $('typeSum').innerHTML = '已选 <b>'+n+'</b> 张影像' + (S.tools.length?(' · <b>'+S.tools.length+'</b> 个算法'):'');
 }
 function openType(){
   S.mode='manual'; $('mAuto').checked=false;
@@ -494,9 +484,9 @@ function normTag(tag){
 function initSeqState(){
   S.imgIds = selectedRows().map(function(i){return ROWS[i].no});
   S.cur = S.imgIds[0] || null;
-  S.sel = {}; S.rules = {}; S.off = {};
+  S.sel = {}; S.off = {};
   S.imgIds.forEach(function(no){
-    S.sel[no] = {}; S.rules[no] = {scout:false, sr:false, thin:false};
+    S.sel[no] = {};
     seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
   });
 }
@@ -512,10 +502,14 @@ function selImgs(no){
   return total;
 }
 function totals(){
-  var ids = activeIds(), series = 0, imgs = 0;
-  ids.forEach(function(no){ series += selCount(no); imgs += selImgs(no) });
+  var ids = activeIds(), series = 0, imgs = 0, run = 0, skip = 0;
+  ids.forEach(function(no){
+    var n = selCount(no);
+    series += n; imgs += selImgs(no);
+    if (n > 0) run++; else skip++;      /* 未选序列的影像不发起计算 */
+  });
   var tools = S.mode==='auto' ? 1 : S.tools.length;
-  return {ids:ids.length, tools:tools, tasks: ids.length*tools, series:series, imgs:imgs};
+  return {ids:ids.length, run:run, skip:skip, tools:tools, tasks: run*tools, series:series, imgs:imgs};
 }
 function renderRail(){
   var t = totals();
@@ -524,17 +518,19 @@ function renderRail(){
     var r = ROWS.filter(function(x){return x.no===no})[0];
     var sel = selCount(no), all = seriesFor(no).length;
     var off = !!S.off[no];
+    var meta = esc(r.mod)+' · '+all+' 序列 · 已选 '+sel + (sel===0 ? ' · 不参与计算' : '');
     return '<div class="imgrow'+(no===S.cur?' on':'')+(sel===0||off?' no':'')+'" data-no="'+esc(no)+'">'+
       '<input type="checkbox" class="cbx imgcbx" data-no="'+esc(no)+'"'+(off?'':' checked')+'>'+
       '<span class="t" data-no="'+esc(no)+'">'+
         '<b>'+esc(r.no)+'</b>'+
         '<span>'+esc(r.name)+' · '+esc(r.chk.slice(0,10))+'</span>'+
-        '<span class="n">'+esc(r.mod)+' · '+all+' 序列 · 已选 '+sel+'</span>'+
+        '<span class="n">'+meta+'</span>'+
       '</span></div>';
   }).join('');
   $('railAll').checked = S.imgIds.length>0 && activeIds().length===S.imgIds.length;
   $('railAll').indeterminate = activeIds().length>0 && activeIds().length<S.imgIds.length;
-  $('seqSum').innerHTML = '<b>'+t.ids+'</b> 张影像 <i>×</i> <b>'+t.tools+'</b> 个算法 <i>→</i> <b>'+t.tasks+'</b> 个任务 <i>·</i> 已选 <b>'+t.series+'</b> 个序列 <i>·</i> 共 <b>'+fmt(t.imgs)+'</b> 张';
+  $('seqSum').innerHTML = '已选 <b>'+t.series+'</b> 个序列 <i>·</i> 共 <b>'+fmt(t.imgs)+'</b> 张' +
+    (t.skip ? (' <i>·</i> <b class="warn">'+t.skip+'</b> 张影像未选序列，不参与计算') : '');
   $('btnSeqOk').disabled = t.tasks===0 || t.series===0;
 }
 function renderPane(){
@@ -544,10 +540,6 @@ function renderPane(){
   var list = seriesFor(no), total = list.reduce(function(a,b){return a+b.n},0);
   $('paneHead').innerHTML = '<b>'+esc(r.no)+'</b><span>'+esc(r.name)+'</span><span class="typ">'+esc(r.mod)+'</span>'+
     '<span class="r">序列 '+list.length+' · 总张数 '+total+'</span>';
-  var rules = S.rules[no] || {};
-  [].slice.call(document.querySelectorAll('.chip')).forEach(function(c){
-    c.classList.toggle('on', !!rules[c.dataset.rule]);
-  });
   $('seqBody').innerHTML = list.map(function(s,i){
     var on = !!(S.sel[no] && S.sel[no][i]);
     return '<tr class="'+(on?'on':'')+'" data-i="'+i+'">'+
@@ -573,37 +565,39 @@ function paintSeq(){
   renderRail();
 }
 function openSeq(){
-  initSeqState();
+  initSeqState(); S.touched = true;
   renderRail(); renderPane();
   $('mkSeq').classList.add('show');
-}
-function applyRules(no){
-  var rules = S.rules[no], list = seriesFor(no), out = {};
-  list.forEach(function(s,i){
-    var keep = true;
-    if (rules.scout && s.scout) keep = false;
-    if (rules.sr && s.sr) keep = false;
-    if (rules.thin && s.th > 1.25) keep = false;
-    if (keep) out[i] = true;
-  });
-  S.sel[no] = out;
 }
 
 /* ================= 提交 ================= */
 function submit(withSeq){
-  var ids = selectedRows().map(function(i){return ROWS[i].no});
   var tools = S.mode==='auto' ? 1 : S.tools.length;
-  if (!ids.length || !tools) return;
+  if (!selectedRows().length || !tools) return;
+
   if (!withSeq){
-    var series = 0, imgs = 0;
-    ids.forEach(function(no){ var l=seriesFor(no); series+=l.length; imgs+=l.reduce(function(a,b){return a+b.n},0) });
+    /* 快速路径：未进过序列设置的影像按全部序列；进过则沿用其选择，未选序列的影像跳过 */
+    var run = 0, series = 0, imgs = 0;
+    selectedRows().map(function(i){return ROWS[i].no}).forEach(function(no){
+      if (S.touched && S.sel[no]){
+        var n = selCount(no);
+        if (!n) return;
+        run++; series += n; imgs += selImgs(no);
+      } else {
+        var l = seriesFor(no);
+        run++; series += l.length; imgs += l.reduce(function(a,b){return a+b.n},0);
+      }
+    });
+    if (!run){ toast('所选影像均未选择序列，无法发起计算'); return; }
     $('mkType').classList.remove('show');
-    toast('已提交：'+ids.length+' 张影像 × '+tools+' 个算法 = '+(ids.length*tools)+' 个任务 · '+series+' 个序列 · '+fmt(imgs)+' 张');
+    toast('已提交：'+run+' 张影像 × '+tools+' 个算法 = '+(run*tools)+' 个任务 · '+series+' 个序列 · '+fmt(imgs)+' 张');
     return;
   }
+
   var t = totals();
+  if (!t.run){ toast('所选影像均未选择序列，无法发起计算'); return; }
   $('mkSeq').classList.remove('show'); $('mkType').classList.remove('show');
-  toast('已提交：'+t.ids+' 张影像 × '+t.tools+' 个算法 = '+t.tasks+' 个任务 · '+t.series+' 个序列 · '+fmt(t.imgs)+' 张');
+  toast('已提交：'+t.run+' 张影像 × '+t.tools+' 个算法 = '+t.tasks+' 个任务 · '+t.series+' 个序列 · '+fmt(t.imgs)+' 张');
 }
 
 /* ================= 事件 ================= */
@@ -633,12 +627,6 @@ document.addEventListener('change', function(e){
 });
 
 document.addEventListener('click', function(e){
-  var chip = e.target.closest('.chip');
-  if (chip){
-    var r = chip.dataset.rule, no = S.cur;
-    S.rules[no][r] = !S.rules[no][r];
-    applyRules(no); paintSeq(); renderPane(); return;
-  }
   var rowT = e.target.closest('#seqBody tr');
   if (rowT && !e.target.classList.contains('scbx')){
     var i = +rowT.dataset.i;
@@ -668,22 +656,6 @@ $('railAll').addEventListener('change', function(){
   renderRail();
 });
 
-$('btnApplyAll').addEventListener('click', function(){
-  var curNo = S.cur, curSel = S.sel[curNo] || {};
-  var keys = {};
-  Object.keys(curSel).forEach(function(k){ if (curSel[k]) keys[normTag(seriesFor(curNo)[+k].tag)] = true });
-  var hit = 0, miss = 0;
-  activeIds().forEach(function(no){
-    if (no === curNo) return;
-    var list = seriesFor(no), any = false, out = {};
-    list.forEach(function(s,i){
-      if (keys[normTag(s.tag)]) { out[i] = true; any = true }
-    });
-    if (any){ S.sel[no] = out; hit++ } else { miss++ }
-  });
-  renderRail();
-  toast('已套用到 '+hit+' 张影像' + (miss?(' · '+miss+' 张无匹配序列，请单独设置'):''));
-});
 
 $('btnAI').addEventListener('click', function(){
   if (!selectedRows().length){ toast('请先选择需要计算的诊断记录'); return; }
