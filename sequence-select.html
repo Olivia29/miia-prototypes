@@ -143,7 +143,7 @@ tbody tr:last-child td{border-bottom:none}
 .imgrow .t b{display:block;font-weight:500;font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .imgrow .t span{display:block;color:var(--ink3);font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .imgrow .t .n{color:var(--pri)}
-.imgrow.no .t .n{color:#FF4D4F}
+.imgrow.no .t .n{color:#FA8C16}   /* 未选序列＝默认全部，用提示色而非报错红 */
 .rail .rf{padding:8px 12px;border-top:1px solid var(--line2);color:var(--ink2);font-size:12px;display:flex;align-items:center;gap:6px;background:#FAFAFA}
 
 .pane{display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -282,7 +282,6 @@ tbody tr:last-child td{border-bottom:none}
       <div class="rail">
         <div class="rh">已选影像 <em id="railN">0</em></div>
         <div class="rb" id="railBody"></div>
-        <div class="rf"><input type="checkbox" class="cbx" id="railAll"> 全部影像</div>
       </div>
       <div class="pane">
         <div class="ph" id="paneHead"></div>
@@ -381,7 +380,7 @@ var S = {
   sel: {},              /* {studyNo: {seriesIdx: true}} */
   touched: false,       /* 是否进过序列设置：进了就按影像选择提交 */
   cur: null,            /* 当前影像 studyNo */
-  off: {},              /* 被取消参与的 studyNo */
+  touched_sub: null,
   total: 174, page: 1, size: 10
 };
 
@@ -481,14 +480,13 @@ function initSeqState(){
   S.cur = (S.cur && ids.indexOf(S.cur) >= 0) ? S.cur : (ids[0] || null);
   if (!same){
     /* 影像集合变化才重置；再次进入保留上次选择（序列默认全空，需用户显式选择） */
-    S.sel = {}; S.off = {};
+    S.sel = {};
     ids.forEach(function(no){ S.sel[no] = {}; });
   } else {
     ids.forEach(function(no){ if (!S.sel[no]) S.sel[no] = {}; });
     Object.keys(S.sel).forEach(function(no){ if (ids.indexOf(no) < 0) delete S.sel[no] });
   }
 }
-function activeIds(){ return S.imgIds.filter(function(no){ return !S.off[no] }) }
 function selCount(no){
   var st = S.sel[no] || {}, n = 0;
   Object.keys(st).forEach(function(k){ if (st[k]) n++ });
@@ -500,36 +498,32 @@ function selImgs(no){
   return total;
 }
 function totals(){
-  var ids = activeIds(), series = 0, imgs = 0, run = 0, skip = 0;
+  var ids = S.imgIds, series = 0, imgs = 0, skip = 0;
   ids.forEach(function(no){
     var n = selCount(no);
     series += n; imgs += selImgs(no);
-    if (n > 0) run++; else skip++;      /* 未选序列的影像不发起计算 */
+    if (n === 0) skip++;                /* 未选序列 → 默认发起全部序列，仍计入任务 */
   });
   var tools = S.mode==='auto' ? 1 : S.tools.length;
-  return {ids:ids.length, run:run, skip:skip, tools:tools, tasks: run*tools, series:series, imgs:imgs};
+  return {ids:ids.length, run:ids.length, skip:skip, tools:tools, tasks: ids.length*tools, series:series, imgs:imgs};
 }
 function renderRail(){
   var t = totals();
-  $('railN').textContent = activeIds().length;
+  $('railN').textContent = S.imgIds.length;
   $('railBody').innerHTML = S.imgIds.map(function(no){
     var r = ROWS.filter(function(x){return x.no===no})[0];
     var sel = selCount(no), all = seriesFor(no).length;
-    var off = !!S.off[no];
     var meta = esc(r.mod)+' · '+all+' 序列 · 已选 '+sel;
-    return '<div class="imgrow'+(no===S.cur?' on':'')+(sel===0||off?' no':'')+'" data-no="'+esc(no)+'">'+
-      '<input type="checkbox" class="cbx imgcbx" data-no="'+esc(no)+'"'+(off?'':' checked')+'>'+
+    return '<div class="imgrow'+(no===S.cur?' on':'')+(sel===0?' no':'')+'" data-no="'+esc(no)+'">'+
       '<span class="t" data-no="'+esc(no)+'">'+
         '<b>'+esc(r.no)+'</b>'+
         '<span>'+esc(r.name)+' · '+esc(r.chk.slice(0,10))+'</span>'+
         '<span class="n">'+meta+'</span>'+
       '</span></div>';
   }).join('');
-  $('railAll').checked = S.imgIds.length>0 && activeIds().length===S.imgIds.length;
-  $('railAll').indeterminate = activeIds().length>0 && activeIds().length<S.imgIds.length;
   $('seqSum').innerHTML = '已选 <b>'+t.series+'</b> 个序列 <i>·</i> 共 <b>'+fmt(t.imgs)+'</b> 张' +
-    (t.skip ? (' <i>·</i> <b class="warn">'+t.skip+'</b> 张影像未选序列，不参与计算') : '');
-  $('btnSeqOk').disabled = t.tasks===0 || t.series===0;
+    (t.skip ? (' <i>·</i> <b class="warn">'+t.skip+'</b> 张影像未选序列，默认不指定序列发起') : '');
+  $('btnSeqOk').disabled = S.imgIds.length===0;
 }
 function renderPane(){
   var no = S.cur;
@@ -573,31 +567,26 @@ function openSeq(){
 /* ================= 提交 ================= */
 function submit(withSeq){
   var tools = S.mode==='auto' ? 1 : S.tools.length;
-  if (!selectedRows().length || !tools) return;
+  var ids = selectedRows().map(function(i){return ROWS[i].no});
+  if (!ids.length || !tools) return;
 
-  if (!withSeq){
-    /* 快速路径：未进过序列设置的影像按全部序列；进过则沿用其选择，未选序列的影像跳过 */
-    var run = 0, series = 0, imgs = 0;
-    selectedRows().map(function(i){return ROWS[i].no}).forEach(function(no){
-      if (S.touched && S.sel[no]){
-        var n = selCount(no);
-        if (!n) return;
-        run++; series += n; imgs += selImgs(no);
-      } else {
-        var l = seriesFor(no);
-        run++; series += l.length; imgs += l.reduce(function(a,b){return a+b.n},0);
-      }
+  /* 未进过序列设置：全部影像按全部序列提交 */
+  if (!withSeq && !S.touched){
+    var series = 0, imgs = 0;
+    ids.forEach(function(no){
+      var l = seriesFor(no);
+      series += l.length; imgs += l.reduce(function(a,b){return a+b.n},0);
     });
-    if (!run){ toast('所选影像均未选择序列，无法发起计算'); return; }
     $('mkType').classList.remove('show');
-    toast('已提交：'+run+' 张影像 × '+tools+' 个算法 = '+(run*tools)+' 个任务 · '+series+' 个序列 · '+fmt(imgs)+' 张');
+    toast('已提交：'+ids.length+' 张影像 × '+tools+' 个算法 = '+(ids.length*tools)+' 个任务 · '+series+' 个序列 · '+fmt(imgs)+' 张（全部序列）');
     return;
   }
 
+  /* 进过序列设置（或从序列选择弹窗确认）：按已选序列提交，未选序列的影像默认全部 */
   var t = totals();
-  if (!t.run){ toast('所选影像均未选择序列，无法发起计算'); return; }
+  var tail = t.skip ? (' · '+t.skip+' 张默认全部序列') : '';
   $('mkSeq').classList.remove('show'); $('mkType').classList.remove('show');
-  toast('已提交：'+t.run+' 张影像 × '+t.tools+' 个算法 = '+t.tasks+' 个任务 · '+t.series+' 个序列 · '+fmt(t.imgs)+' 张');
+  toast('已提交：'+t.ids+' 张影像 × '+t.tools+' 个算法 = '+t.tasks+' 个任务 · '+t.series+' 个序列 · '+fmt(t.imgs)+' 张'+tail);
 }
 
 /* ================= 事件 ================= */
@@ -618,23 +607,10 @@ document.addEventListener('change', function(e){
     if (!S.sel[S.cur]) S.sel[S.cur] = {};
     if (el.checked){
       S.sel[S.cur][i] = true;
-      delete S.off[S.cur];     /* 勾选序列 → 对应影像自动勾选 */
     } else {
       delete S.sel[S.cur][i];
     }
     paintSeq(); return;
-  }
-  if (el.classList.contains('imgcbx')){
-    var no = el.dataset.no;
-    if (el.checked){
-      delete S.off[no];
-    } else {
-      S.off[no] = true;
-      S.sel[no] = {};          /* 取消影像勾选 → 该影像序列一并清空 */
-    }
-    renderRail();
-    if (no === S.cur) renderPane();
-    return;
   }
   if (el.classList.contains('rcbx')){ syncPageSel(); return; }
 });
@@ -645,7 +621,7 @@ document.addEventListener('click', function(e){
     var i = +rowT.dataset.i;
     if (!S.sel[S.cur]) S.sel[S.cur] = {};
     if (S.sel[S.cur][i]) delete S.sel[S.cur][i];
-    else { S.sel[S.cur][i] = true; delete S.off[S.cur]; }   /* 勾选序列 → 影像自动勾选 */
+    else S.sel[S.cur][i] = true;
     paintSeq(); return;
   }
   var t = e.target.closest('.imgrow .t');
@@ -661,17 +637,10 @@ $('seqAll').addEventListener('change', function(){
   if (!S.sel[no]) S.sel[no] = {};
   if (on){
     seriesFor(no).forEach(function(s,i){ S.sel[no][i] = true });
-    delete S.off[no];          /* 全选序列 → 影像自动勾选 */
   } else {
     S.sel[no] = {};
   }
   paintSeq(); renderPane();
-});
-$('railAll').addEventListener('change', function(){
-  var on = this.checked;
-  S.off = {};
-  if (!on) S.imgIds.forEach(function(no){ S.off[no]=true });
-  renderRail();
 });
 
 
@@ -685,12 +654,6 @@ $('btnSeqCfg').addEventListener('click', function(){
 });
 $('btnTypeOk').addEventListener('click', function(){
   if (S.mode!=='auto' && !S.tools.length){ toast('请选择 AI 工具'); return; }
-  if (!S.touched || totals().run === 0){
-    /* 序列默认全空：先进序列设置，选完再由「确认」提交 */
-    toast('请先选择序列');
-    openSeq();
-    return;
-  }
   submit(false);
 });
 $('btnSeqOk').addEventListener('click', function(){ submit(true) });
