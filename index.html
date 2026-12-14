@@ -3101,15 +3101,16 @@ function openBatch(){
 }
 function closeBatch(){ document.getElementById('mkBatch').classList.add('hidden'); }
 function bkSubmit(){
-  if (BK.orgs.length !== 1){ toast('请选择一家机构'); return; }
-  var org = BK.orgs[0];
-  var rows = bkRows().filter(function (r){ return r.org === org; })
+  if (!BK.orgs.length){ toast('请至少选择一家机构'); return; }
+  var names = BK.orgs.slice().sort();
+  var rows = bkRows().filter(function (r){ return names.indexOf(r.org) >= 0; })
                      .map(function (r){
                        return { name: r.name, pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
                      });
-  if (!rows.length){ toast('该机构在当前条件下没有可补发数据'); return; }
+  if (!rows.length){ toast('当前条件下没有可补发的数据'); return; }
   var devs = uniq(rows.map(function (r){ return r.dev; }));
-  var id = addBatch({ org: org, orgs: [org], dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'), rows: rows });
+  var label = names.length > 1 ? (names[0] + ' 等 ' + names.length + ' 家') : names[0];
+  var id = addBatch({ org: label, orgs: names, dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'), rows: rows });
   closeBatch();
   toast('补发任务创建成功');
 }
@@ -3174,8 +3175,10 @@ function cloudConfirm(){
   document.getElementById('bkTb').onchange = function (e){
     var o = e.target.getAttribute && e.target.getAttribute('data-bk');
     if (!o) return;
-    /* 单选：勾选新机构即替换原选择 */
-    BK.orgs = e.target.checked ? [o] : [];
+    /* 多选：逐行勾选/取消，可累积多家机构 */
+    var k = BK.orgs.indexOf(o);
+    if (e.target.checked && k < 0) BK.orgs.push(o);
+    if (!e.target.checked && k >= 0) BK.orgs.splice(k, 1);
     bkRender();
   };
   var bktimer = null;
