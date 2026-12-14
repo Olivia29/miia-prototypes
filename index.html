@@ -2007,7 +2007,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 #cSum tr:last-child td{border-bottom:0}
 #cSum .snum{text-align:right;font-variant-numeric:tabular-nums}
 #cSum .stot td{background:#FAFBFC;font-weight:600}
-/* ===== 批量机构补发 ===== */
+/* ===== 创建补发任务 ===== */
 .bk{width:min(880px,94vw);max-height:86vh;background:#fff;border-radius:8px;display:flex;flex-direction:column;
   box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden}
 .bkh{display:flex;align-items:center;padding:15px 20px 13px;border-bottom:1px solid #EEF1F5}
@@ -2048,8 +2048,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
   <div class="hd">
     <h1>数据补发</h1>
     <div class="sp"></div>
-    <button class="btn" id="btnCloudSingle">单机构补发</button>
-    <button class="btn pri" id="btnCloudMulti">批量机构补发</button>
+    <button class="btn pri" id="btnCloudMulti">创建补发任务</button>
     <button class="btn" id="btnRefresh">刷新</button>
   </div>
 
@@ -2161,7 +2160,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
 
 <div class="mask hidden" id="mkBatch">
   <div class="bk">
-    <div class="bkh"><h3>批量机构补发</h3><span class="sub" id="bkCount"></span><div class="x" data-bx>×</div></div>
+    <div class="bkh"><h3>创建补发任务</h3><span class="sub" id="bkCount"></span><div class="x" data-bx>×</div></div>
     <div class="bkbar">
       <select id="bkDev"><option value="">全部设备</option><option>CT</option><option>MR</option><option>DR</option></select>
       <span class="bkf2"><i>检查时间</i><input class="bkd" type="date" id="bkCFrom"><i>~</i><input class="bkd" type="date" id="bkCTo"></span>
@@ -2171,7 +2170,7 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
     <div class="bkt">
       <table>
         <thead><tr>
-          <th style="width:38px"><input type="checkbox" id="bkAll"></th>
+          <th style="width:38px"></th>
           <th>机构名称</th>
         </tr></thead>
         <tbody id="bkTb"></tbody>
@@ -2181,7 +2180,6 @@ thead tr.frow th.frop .btn{height:26px;line-height:24px;padding:0 8px;font-size:
     <div class="bkf">
       <span class="sel" id="bkSel">已选 0 家机构 · 合计 0 条</span>
       <span class="sp"></span>
-      <button class="btn" id="bkRunAll">全部执行</button>
       <button class="btn" data-bx>取消</button>
       <button class="btn pri" id="bkOk">确认</button>
     </div>
@@ -3055,7 +3053,7 @@ function clRender(){
   ck.indeterminate = pageRows.some(function (r){ return CL.sel[r.id]; }) && !ck.checked;
 }
 
-/* ============ 批量机构补发 ============ */
+/* ============ 创建补发任务 ============ */
 var BK = { orgs:[], q:'', dev:'', cfrom:'', cto:'', ufrom:'', uto:'', page:1, size:10 };
 /* 当前筛选范围内的云数据 */
 function bkRows(){
@@ -3091,9 +3089,6 @@ function bkRender(){
           + '<td>' + esc(o) + '</td></tr>';
       }).join('')
     : '<tr><td colspan="2"><div class="none" style="padding:26px 0">没有匹配的机构</div></td></tr>';
-  var allCk = document.getElementById('bkAll');
-  allCk.checked = shown.length > 0 && shown.every(function (o){ return BK.orgs.indexOf(o) >= 0; });
-  allCk.indeterminate = !allCk.checked && shown.some(function (o){ return BK.orgs.indexOf(o) >= 0; });
   document.getElementById('bkSel').textContent = '已选 ' + BK.orgs.length + ' 家机构';
 }
 function openBatch(){
@@ -3106,15 +3101,17 @@ function openBatch(){
 }
 function closeBatch(){ document.getElementById('mkBatch').classList.add('hidden'); }
 function bkSubmit(){
-  if (BK.orgs.length < 2){ toast('批量机构补发请至少选择两家机构'); return; }
-  var names = BK.orgs.slice().sort();
-  var rows = bkRows().filter(function (r){ return names.indexOf(r.org) >= 0; })
+  if (BK.orgs.length !== 1){ toast('请选择一家机构'); return; }
+  var org = BK.orgs[0];
+  var rows = bkRows().filter(function (r){ return r.org === org; })
                      .map(function (r){
                        return { name: r.name, pat: r.pat, study: r.study, uid: r.uid, time: r.time, utime: r.utime, org: r.org };
                      });
-  var id = addBatch({ org: names[0] + ' 等 ' + names.length + ' 家', orgs: names, dev: '多设备', rows: rows });
+  if (!rows.length){ toast('该机构在当前条件下没有可补发数据'); return; }
+  var devs = uniq(rows.map(function (r){ return r.dev; }));
+  var id = addBatch({ org: org, orgs: [org], dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'), rows: rows });
   closeBatch();
-  toast('已执行补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + id);
+  toast('已执行补发：' + org + '，共 ' + rows.length + ' 条，批次 ' + id);
 }
 
 function openCloud(mode){
@@ -3174,24 +3171,12 @@ function cloudConfirm(){
 }
 
 (function(){
-  document.getElementById('btnCloudSingle').onclick = function (){ openCloud('single'); };
   document.getElementById('btnCloudMulti').onclick  = openBatch;
-  document.getElementById('bkAll').onchange = function (){
-    var cnt = bkCounts(), on = this.checked;
-    var shown = Object.keys(cnt).sort().filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
-    shown.forEach(function (o){
-      var k = BK.orgs.indexOf(o);
-      if (on && k < 0) BK.orgs.push(o);
-      if (!on && k >= 0) BK.orgs.splice(k, 1);
-    });
-    bkRender();
-  };
   document.getElementById('bkTb').onchange = function (e){
     var o = e.target.getAttribute && e.target.getAttribute('data-bk');
     if (!o) return;
-    var k = BK.orgs.indexOf(o);
-    if (e.target.checked && k < 0) BK.orgs.push(o);
-    if (!e.target.checked && k >= 0) BK.orgs.splice(k, 1);
+    /* 单选：勾选新机构即替换原选择 */
+    BK.orgs = e.target.checked ? [o] : [];
     bkRender();
   };
   var bktimer = null;
@@ -3236,13 +3221,6 @@ function cloudConfirm(){
     BK.page = v; bkRender();
   };
   document.getElementById('bkOk').onclick = bkSubmit;
-  document.getElementById('bkRunAll').onclick = function (){
-    var cnt = bkCounts();
-    var all = Object.keys(cnt).sort().filter(function (o){ return !BK.q || o.indexOf(BK.q) >= 0; });
-    if (all.length < 2){ toast('\u6279\u91cf\u673a\u6784\u8865\u53d1\u8bf7\u81f3\u5c11\u9009\u62e9\u4e24\u5bb6\u673a\u6784'); return; }
-    BK.orgs = all;
-    bkSubmit();
-  };
   [].forEach.call(document.querySelectorAll('[data-bx]'), function (x){ x.onclick = closeBatch; });
   document.getElementById('mkBatch').onclick = function (e){ if (e.target === this) closeBatch(); };
   document.getElementById('msBox').onclick = function (e){
