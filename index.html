@@ -2651,7 +2651,7 @@ function execBatch(id){
   var now = fstamp(new Date());
   pending.forEach(function (r){ r.st = '已执行'; r.stime = now; });
   renderBatch();
-  toast('批次 ' + id + ' 已执行：本次执行 ' + pending.length + ' 条');
+  toast('已执行：本次执行 ' + pending.length + ' 条');
 }
 
 /* ---------- 对外：接收云导入生成的新批次 ---------- */
@@ -3111,7 +3111,7 @@ function bkSubmit(){
   var devs = uniq(rows.map(function (r){ return r.dev; }));
   var id = addBatch({ org: org, orgs: [org], dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'), rows: rows });
   closeBatch();
-  toast('已执行补发：' + org + '，共 ' + rows.length + ' 条，批次 ' + id);
+  toast('补发任务创建成功');
 }
 
 function openCloud(mode){
@@ -3146,10 +3146,9 @@ function cloudAll(){
     dev: devs.length > 1 ? '多设备' : (devs[0] || 'CT'),
     rows: rows.map(function (r){ return { name: r.name, pat: r.pat, study: r.study, uid: r.uid, org: r.org, time: r.time, utime: r.utime }; })
   });
-  var bid = PB.batches[0].id;
   CL.sel = {};
   closeCloud();
-  toast('已执行补发：' + names.length + ' 家机构，共 ' + rows.length + ' 条，批次 ' + bid);
+  toast('补发任务创建成功');
 }
 
 function cloudConfirm(){
